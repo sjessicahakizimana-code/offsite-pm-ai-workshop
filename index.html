@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Off-site PM AI Workshop · V5 · Belfius Private</title>
+<meta name="description" content="An interactive AI workshop on token usage, workflow design and model choice, with live challenges and a printable guide.">
+<style>
+
+.rows{display:grid;gap:10px;margin:12px 0}
+.row{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr) minmax(90px,auto);gap:12px;align-items:center}
+.row .t{font-weight:600}
+.row .track{background:var(--panel);height:34px;position:relative}
+.row .fill{height:100%;background:var(--bar);transition:width .7s ease}
+.row .fill.b2{background:var(--claret)}
+.row .fill.dash{background:repeating-linear-gradient(90deg,var(--bar) 0 10px,transparent 10px 16px)}
+.row .n{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto}.row .track{grid-column:1/-1;grid-row:2}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:14px 0}
+.card{border-top:3px solid var(--teal);background:var(--panel);padding:16px}
+.card.c2{border-top-color:var(--claret)}
+.card p{font-size:17px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:17px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:15px;color:var(--mute);font-weight:600}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 16px Inter,sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--teal);background:var(--bg);color:var(--teal);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);color:var(--bg)}
+.sentence{font-size:20px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.tok span{display:inline-block;padding:2px 1px;margin:1px 0;border-radius:3px}
+.tok.big{font-size:22px;padding:14px 0;min-height:60px}.tok.big span{padding:4px 3px;margin:2px 1px;white-space:pre}
+.tkin textarea{width:100%;font:20px/1.4 Inter,sans-serif;padding:12px 14px;border:2px solid var(--teal);background:var(--bg);color:var(--ink);resize:vertical}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.rules button{text-align:left;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--rule);padding:14px;cursor:pointer;min-height:44px}
+.rules button[aria-pressed=true]{border-color:var(--teal);background:var(--tealbg)}
+.rules button b{display:block;font-size:18px}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.ex{grid-template-columns:1fr}}
+.ex pre{white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace;background:var(--panel);padding:14px;margin:6px 0 0;border-left:4px solid var(--claret)}
+.ex div+div pre{border-left-color:var(--teal)}
+.tok span:nth-child(4n+1){background:light-dark(#d4ecee,#1d3e42)}.tok span:nth-child(4n+2){background:light-dark(#f5dbe4,#3e1d2a)}.tok span:nth-child(4n+3){background:light-dark(#e2e6e8,#2a3539)}.tok span:nth-child(4n){background:light-dark(#fff0f0,#401e24)}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:700px){.lanes{grid-template-columns:1fr}}
+.pile{display:flex;flex-direction:column-reverse;gap:4px;min-height:260px;justify-content:flex-start}
+.blk{background:var(--bar);color:var(--bg);font-size:14px;font-weight:600;padding:4px 8px;animation:pop .4s ease both}
+.blk.old{background:var(--bar2);color:var(--ink)}
+.blk.q{background:var(--claret)}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.btn{font:600 17px Inter,sans-serif;min-height:48px;padding:10px 20px;background:var(--teal);color:var(--bg);border:0;cursor:pointer}
+.btn.ghost{background:none;color:var(--teal);border:2px solid var(--teal)}
+.diagram{min-height:320px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--rule);margin:14px 0}
+@media(max-width:700px){.steps{grid-template-columns:1fr 1fr}}
+.step{background:var(--bg);padding:16px;transition:background .4s}
+.step.on{background:var(--tealbg)}
+.step b{font-size:20px;display:block}
+#sources li{font-size:15px;margin-bottom:6px}
+#sources a{color:var(--teal)}
+:root{color-scheme:light;--bg:#fff;--page:#f8f9fc;--ink:#191a26;--mute:#5c6174;--teal:#6842db;--tealbg:#f1edff;--claret:var(--brand);--accentText:var(--brand);--claretbg:#fff0f0;--rule:#e3e5ee;--panel:#f6f7fb;--bar:#7551ed;--base:#b4a1fb;--bar2:#eae5fc;--rail:#e7e8f0;--shadow:0 2px 6px #27204504,0 1px 2px #27204504;--hero:#f4f2ff;--font:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+[data-theme=dark]{color-scheme:dark;--bg:#1b1b28;--page:#12121b;--ink:#f6f5ff;--mute:#b8b8cb;--teal:#b299ff;--tealbg:#332952;--rule:#363747;--panel:#222331;--bar:#a081ff;--base:#6551bd;--bar2:#372e55;--rail:#434358;--accentText:var(--brand);--claret:var(--brand);--claretbg:#401e24;--hero:#231e3e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);font:1rem/1.55 var(--font);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer;padding:0;transition:background .16s,color .16s,border-color .16s}
+button:hover,a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.wrap{width:min(88%,1216px);margin:auto}
+.icon{width:1.16rem;height:1.16rem;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{background:var(--bg);border-bottom:1px solid var(--rule)}
+.top .wrap,.actions,.actions button,#brand,.panelHead,h3,.btn,.reset{display:flex;align-items:center}
+.top .wrap{height:68px}
+#brand{gap:10px;font-size:1.37rem;font-weight:700;letter-spacing:-.05em}
+.logo{width:33px;height:33px;color:var(--teal)}
+.subtitle,.actions span{border-left:1px solid var(--rule);margin-left:18px;padding-left:18px;color:var(--mute);font-size:.92rem;font-weight:500;line-height:21px}
+.actions{margin-left:auto;gap:6px}
+.actions button{justify-content:center;height:38px;min-width:38px;gap:9px;font-size:.92rem;font-weight:500;border-radius:8px}
+.actions button:hover,.actions button[aria-pressed=true]{background:var(--tealbg);color:var(--teal)}
+.actions span{height:20px;margin:0 5px;padding:0}
+#t-sources{padding:0 10px}
+.band{padding:36px 0 72px}
+h2{font-size:clamp(1.65rem,2.1vw,2.05rem);font-weight:600;line-height:1.2;letter-spacing:-.04em;text-wrap:pretty}
+.lead{font-size:1.05rem;line-height:1.55;color:var(--mute);max-width:83ch;margin:10px 0 26px;letter-spacing:-.008em;text-wrap:pretty}
+h3{font-size:1.23rem;letter-spacing:-.025em;line-height:1.35;gap:10px;margin-bottom:16px;font-weight:600}
+h3 .icon{color:var(--teal);width:20px;height:20px;stroke-width:2}
+.wrap>h3{font-size:1.5rem;margin-top:42px!important;letter-spacing:-.035em}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,32%);gap:22px;align-items:start}
+.grid.first{grid-template-columns:minmax(350px,32%) minmax(0,1fr);align-items:stretch}
+.panel,.ctl,.grid:not(.first)>div:not(.ctl),.scroll,.lanes>div,.card,.step,.rules button,.ex>div,#langs,.recall,#sources ul,#vrows{border-radius:17px;border:1px solid var(--rule);background:var(--bg);padding:26px;box-shadow:var(--shadow)}
+.panelHead{justify-content:space-between;gap:5px}
+.panelHead h3{margin:0;font-size:1.15rem}
+.ctl{display:flex;flex-direction:column;gap:20px;grid-row:1;grid-column:2}
+.first .ctl{grid-column:1}
+.reset{color:var(--mute);font-size:.875rem;gap:5px;line-height:24px}
+.reset .icon{width:16px;height:16px}
+.ctl label{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;font-size:.925rem;font-weight:500;letter-spacing:-.01em;line-height:1.4}
+.ctl label small{grid-column:1;grid-row:2;color:var(--mute);font-size:.85rem;font-weight:400}
+.ctl .v{color:var(--teal);background:var(--tealbg);padding:4px 10px;min-width:43px;text-align:center;border-radius:7px;font-size:.92rem;font-weight:600;grid-column:2;grid-row:1;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;grid-column:1/-1;width:100%;height:24px;margin:7px 0 0;cursor:pointer;background:transparent;--track:linear-gradient(to right,var(--teal) var(--pos),var(--rail) var(--pos))}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--track)}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;background:white;border-radius:50%;border:4px solid var(--teal);box-shadow:0 1px 4px #31237e33;margin-top:-6px}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;background:white;border:4px solid var(--teal);border-radius:50%}
+.ctl label:has(:disabled){opacity:.5}
+input[type=range]:disabled{cursor:default;--teal:var(--mute)}
+.ctl .tog{display:flex;flex-direction:row-reverse;justify-content:space-between;cursor:pointer;border-top:1px solid var(--rule);padding-top:20px}
+.tog input{appearance:none;margin:0;width:40px;height:23px;border-radius:18px;background:#bfc3d0;padding:3px;cursor:pointer;flex:none}
+.tog input:checked{background:var(--teal)}
+.tog input:before{content:'';display:block;width:17px;height:17px;background:white;border-radius:50%;box-shadow:0 1px 3px #16203524;transition:transform .18s}
+.tog input:checked:before{transform:translateX(17px)}
+.plot{display:flex;flex-direction:column}
+.legend{display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.89rem;color:var(--mute);margin:18px 0 10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px}
+.legend span+span i{width:20px;height:3px;vertical-align:4px;position:relative}
+.legend span+span i:before{content:'';position:absolute;left:6px;top:-2px;border-radius:50%;background:var(--claret);width:7px;height:7px}
+.legend .tag{margin-left:4px}
+.chartArea{position:relative;flex:1;min-height:240px}
+.chart{width:100%;height:100%;position:absolute;inset:0;overflow:visible}
+.xTitle{color:var(--mute);font-size:.81rem;text-align:center;margin-top:3px}
+#tip{position:absolute;top:20%;font-size:.84rem;pointer-events:none;box-shadow:0 4px 18px #24165322;padding:10px 14px;border:1px solid var(--rule);border-radius:9px;background:var(--bg)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));margin:22px 0;gap:18px}
+.fig{padding:6px 12px}
+.fig+.fig{border-left:1px solid var(--rule);padding-left:22px}
+.fig b{display:block;color:var(--teal);font-size:clamp(1.6rem,2.4vw,2.25rem);font-weight:600;line-height:1.2;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.fig.alt b,.alt{color:var(--accentText)}
+.fig small{display:block;color:var(--mute);font-size:.91rem;margin-top:6px;line-height:1.45}
+.results .figs{background:var(--bg);border:1px solid var(--rule);border-radius:17px;padding:20px 14px}
+.results>p:not(.note){background:var(--tealbg);padding:18px 22px;border-radius:12px}
+.results strong:first-child{color:var(--teal)}
+.note{font-size:.9rem;color:var(--mute);line-height:1.6;margin:14px 0}
+.ctl .note{font-size:.86rem}
+.tag{display:inline-block;border-radius:5px;font-size:.76rem;line-height:1.6;font-weight:500;padding:0 6px;vertical-align:1px;white-space:nowrap;letter-spacing:0}
+.ill{background:var(--claretbg);color:var(--accentText)}
+.src{background:var(--tealbg);color:var(--teal)}
+.est{background:var(--panel);color:var(--mute);border:1px dashed var(--mute)}
+.cards,.steps,.rules{gap:16px;margin:18px 0;background:none}
+.cards:has(.card:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.card p,.step span{font-size:1rem;color:var(--mute)}
+.card strong,.step b,.rules b{color:var(--ink);font-weight:600}
+.card{padding:21px 23px}
+.card p strong:first-child{display:block;margin-bottom:5px;font-size:1.04rem;letter-spacing:-.02em}
+#language .card p strong:first-child{display:inline}
+.grid.recall{grid-template-columns:1.2fr 1fr;align-items:center}
+.grid.recall>div:not(.ctl){border:0;box-shadow:none;padding:0}
+#u1,#pd{width:100%;display:block}
+#pd{min-height:0;background:var(--bg);border:1px solid var(--rule);border-radius:16px}
+#pd rect{stroke-width:1.5px}
+.rows{gap:20px;margin:0}
+.row{font-size:.94rem;grid-template-columns:minmax(106px,26%) minmax(0,1fr) minmax(72px,auto)}
+.row .t,.row .n{font-weight:550}
+.row .track{height:15px;border-radius:4px;overflow:hidden;background:var(--rail)}
+.row .fill{border-radius:4px;background:linear-gradient(90deg,var(--base),var(--bar));transition:width .24s}
+.row .fill.b2{background:var(--claret)}
+#krows .row,.sentence .row{grid-template-columns:1fr auto;gap:6px}
+#krows .track,.sentence .track{grid-row:2;grid-column:1/-1}
+.seg button,.btn,.rules button,.tkin textarea{font:500 .92rem/1.5 var(--font);border-radius:9px}
+.seg button{border:1px solid var(--rule);padding:7px 12px;color:var(--mute);min-height:38px}
+.seg button:hover,.rules button:hover,.step.on{background:var(--tealbg);border-color:var(--teal);color:var(--teal)}
+.seg button[aria-pressed=true],.btn,.btn.ghost{color:var(--bg);background:var(--teal);border-color:var(--teal)}
+.btn,.btn.ghost{display:inline-flex;font-size:1rem;gap:9px;justify-content:center;min-height:44px;margin-right:8px}
+.btn:hover{filter:brightness(.92)}
+.btn .icon{fill:currentColor;width:15px}
+.tkin textarea{border:1px solid var(--rule);font-size:1.06rem;padding:16px;background:var(--panel);font-weight:400}
+.tok,.tok.big{font:1rem/1.75 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.tok.big span{white-space:pre-wrap;max-width:100%;padding:1px 5px}
+.tok span:nth-child(4n+1){background:var(--tealbg)}
+.tok span:nth-child(4n+2){background:var(--claretbg)}
+.tok span:nth-child(4n+3){background:light-dark(#e2f2ff,#20344d)}
+.tok span:nth-child(4n){background:light-dark(#daf4e7,#174236)}
+.sentence{padding:20px 0}.sentence:first-child{padding-top:0}.sentence:last-child{padding-bottom:0;border-bottom:none}
+.tokenizer .figs{margin-bottom:0}
+.scroll{padding:0}table{font-size:1rem;min-width:560px}th,td{padding:16px 21px}th{background:var(--panel);font-size:.9rem}tbody tr:last-child td{border:0}
+.lanes{gap:18px}
+.pile{min-height:328px;gap:4px}
+.pile:empty{border:1px dashed var(--rule);background:repeating-linear-gradient(0deg,var(--panel),var(--panel) 1px,transparent 1px,transparent 41px);border-radius:8px}
+.blk{border-radius:6px;display:flex;align-items:center;padding:5px 12px;background:var(--teal);font-weight:500;min-height:31px}
+.blk.q{background:var(--claretbg);color:var(--accentText)}
+.blk.old{background:var(--panel);color:var(--mute)}
+.lanes .fig{padding:16px 0 0}
+#messages .wrap>p:has(#play3){display:flex;align-items:center;gap:12px}
+#r3{font-size:1rem;color:var(--teal);font-weight:500}
+.step,.rules button,.ex>div{padding:20px}
+.step b,.rules b{font-size:1.04rem;display:block;margin-bottom:7px}
+.rules button{font-weight:400;color:var(--mute);border-radius:13px}
+.rules button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--teal)}
+.ex pre{border:0;background:transparent;padding:0;color:var(--mute);overflow-wrap:anywhere;font-size:.88rem}
+.ex strong{color:var(--accentText)}.ex div+div strong{color:var(--teal)}
+#sources ul{list-style:none;padding-block:4px}
+#sources li{padding:15px 0;border-bottom:1px solid var(--rule);font-size:1rem;color:var(--mute);margin:0}
+#sources li:last-child{border:0}
+#sources a{font-weight:500;text-underline-offset:4px;text-decoration-thickness:1px}
+#sources a:hover{text-decoration:none}
+@media(min-width:801px) and (max-width:1020px){.row{grid-template-columns:1fr auto;gap:8px}.row .track{grid-column:1/-1;grid-row:2}.steps,.rules{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.grid.recall{grid-template-columns:100%}.steps,.rules{grid-template-columns:1fr 1fr}.grid.recall>div:not(.ctl){padding:0}.row{grid-template-columns:1fr auto;gap:8px}.row .track{grid-column:1/-1;grid-row:2}.grid.first .ctl{grid-row:1}.grid.first .plot{grid-row:2}}
+@media(max-width:600px){.cards:has(.card:nth-child(4)),.rules,.ex,.cards,.steps{grid-template-columns:1fr}.pile{min-height:110px}.figs#pfigs{grid-template-columns:1fr}.figs#pfigs .fig{padding:0;border:0}.grid.recall{padding:15px}.grid.recall>div:not(.ctl){padding:0}.grid .row .t{font-size:.92rem}#pd{min-height:0}.tokenizer .figs{grid-template-columns:repeat(2,1fr)}#imgp+.figs{grid-template-columns:1fr}#imgp+.figs .fig{border:0;padding:0}.step,.rules button{padding:16px}.actions button{height:42px}}
+#messages .wrap>p:has(#play3){min-height:48px;margin:0 0 18px!important}
+#r3{margin:0}
+#messages .lanes h3{margin-bottom:12px}
+#language .tokenizer .fig:first-child{padding-left:0}
+#krows .row .t,.sentence .row .t{line-height:1.45}
+#t-sources:focus-visible,#full:focus-visible,#theme:focus-visible{outline-offset:0}
+@media(min-width:1051px){#tabs{justify-content:space-between;gap:22px}}
+@media(max-width:940px){#tabs{justify-content:flex-start;width:100%;padding-inline:4%}}
+@media(max-width:420px){.hero .wrap{height:160px}.actions .icon{width:17px}.panelHead h3{font-size:1rem}.ctl .v{min-width:36px;padding:4px 7px}}
+/* A compact workshop with light, borderless panels. */
+:root{--page:#efeff0;--bg:#fff;--ink:#151516;--mute:#68686c;--faint:#76767b;--panel:#f6f6f6;--rule:#e5e5e5;--claret:var(--brand);--accentText:var(--brand);--claretbg:#fff0f0;--teal:#19191b;--tealbg:#f4f4f4;--bar:#383839;--base:#aaa;--bar2:#ededee;--dot:#d2d2d4;--plotDot:#bebec1;--pale:#eeeeef;--rail:#e7e7e8;--shadow:0 2px 6px #00000002;--gap:13px;--pad:clamp(18px,1.65vw,30px);--round:21px;--side:clamp(218px,18vw,276px);--head:72px;--font:"Helvetica Neue",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+[data-theme=dark]{--page:#121213;--bg:#1e1e20;--ink:#fafafa;--mute:#bababc;--faint:#afafb3;--panel:#2b2b2d;--rule:#353538;--claret:var(--brand);--claretbg:#401e24;--accentText:var(--brand);--teal:#f3f3f4;--tealbg:#313133;--bar:#f4f4f4;--base:#767679;--bar2:#303032;--dot:#59595d;--plotDot:#a4a4a8;--pale:#313134;--rail:#454548}
+html{scroll-padding-top:calc(var(--head) + 24px)}
+body{font-family:var(--font);letter-spacing:-.012em}
+:focus-visible{outline:2px solid var(--claret);outline-offset:3px}
+svg{display:block}
+header{background:var(--bg);position:sticky;top:0;z-index:20}
+.top{border:0}
+.top .wrap{height:var(--head);max-width:1760px;width:100%;padding-inline:clamp(20px,2.2vw,44px)}
+#brand{gap:11px;font-size:1.35rem;font-weight:600;letter-spacing:-.06em;flex:none}
+.logo{width:37px;height:37px}
+h1{font:400 1rem/1.35 var(--font);letter-spacing:-.023em;color:var(--mute);padding-left:22px;margin-left:22px;border-left:1px solid var(--rule)}
+.actions{gap:9px;flex-shrink:0;padding-left:12px}
+.actions button,#t-sources{border-radius:100px;height:37px;background:var(--panel);font-weight:450;font-size:.89rem;letter-spacing:-.012em}
+.actions button:hover,#more:hover,.reset:hover{background:var(--rail)}
+#focus,#t-sources{padding-inline:15px;gap:7px}
+#focus{color:var(--accentText);background:var(--claretbg)}
+#focus:hover{box-shadow:inset 0 0 0 1px var(--claret)}
+#focus[aria-pressed=true],#t-sources[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+.actions .icon{width:17px;height:17px}
+#workspace{max-width:1760px;margin:auto;display:grid;grid-template-columns:var(--side) minmax(0,1fr);padding:0 clamp(18px,1.7vw,34px);gap:clamp(18px,2vw,38px)}
+aside{position:sticky;top:var(--head);height:calc(100dvh - var(--head));display:flex;flex-direction:column;padding:38px 0 22px;overflow:auto;scrollbar-width:none}
+#tabs{display:flex;flex-direction:column;gap:5px;padding:4px 0 24px;position:relative}
+#tabs button{display:flex;align-items:center;gap:12px;flex:none;height:47px;font-size:.95rem;font-weight:400;text-align:left;letter-spacing:-.017em;padding:0 13px 0 16px;position:relative;border-radius:32px;outline-offset:-2px}
+#tabs .icon{width:18px;height:18px;stroke-width:1.55}
+#tabs button:hover{background:color-mix(in srgb,var(--bg) 67%,transparent)}
+#tabs button[aria-selected=true]{color:var(--bg);background:var(--ink);box-shadow:0 4px 9px #1111}
+#tabs button[aria-selected=true]:after{content:'';width:5px;height:5px;margin-left:auto;border-radius:50%;background:var(--claret);box-shadow:0 0 0 7px #8883}
+#context{background:var(--bg);text-align:left;padding:17px 18px;margin-top:auto;border-radius:18px;display:grid;gap:9px;flex:none}
+#context>span:first-child{display:flex;justify-content:space-between;font-size:.875rem;color:var(--mute)}
+#context:hover{box-shadow:0 4px 14px #0001}
+#context small{color:var(--mute);font-size:.84rem}
+#context strong{font-size:1.52rem;letter-spacing:-.045em;font-weight:500;line-height:1}
+#ctxDots{display:flex;justify-content:space-between}
+#ctxDots i{width:5px;height:5px;background:var(--dot);border-radius:50%}
+#ctxDots .lit{background:var(--claret)}
+.focused aside{display:none}
+.focused #workspace{grid-template-columns:minmax(0,1fr);max-width:1420px}
+.band{padding:32px 0 64px}
+.band .wrap{width:100%;max-width:none}
+.band h2{font-size:clamp(1.7rem,2.22vw,2.42rem);font-weight:500;line-height:1.12;letter-spacing:-.051em}
+.lead{max-width:92ch;font-size:1.02rem;line-height:1.45;margin:10px 0 24px;color:var(--mute);letter-spacing:-.011em}
+#dashboard{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,.92fr) minmax(0,1.4fr);gap:var(--gap);grid-template-areas:'gauge costs volume' 'insight settings settings';grid-template-rows:clamp(244px,18.75vw,325px) auto}
+.tile,.panel,.ctl,.grid:not(.first)>div:not(.ctl),.scroll,.lanes>div,.card,.step,.rules button,.ex>div,#langs,.recall,#sources ul,#vrows{border:0;background:var(--bg);border-radius:var(--round);box-shadow:var(--shadow);padding:var(--pad)}
+.tile{display:flex;flex-direction:column;overflow:hidden}
+.tileHead{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:27px}
+.tileHead h3,.panelHead h3,.tokenizer h3,.lanes h3{margin:0;font:500 clamp(1rem,1.18vw,1.23rem)/1.2 var(--font);letter-spacing:-.033em}
+.tileHead>span{font-size:.81rem;color:var(--mute);white-space:nowrap}
+.gauge{grid-area:gauge}
+.meter{align-self:center;position:relative;width:100%;flex:1;min-height:0;margin:6px 0 0}
+#meterArt{position:absolute;width:100%;height:100%;inset:0}
+.readout{position:absolute;bottom:4%;left:0;right:0;display:flex;align-items:baseline;justify-content:center;line-height:1;gap:5px}
+.readout strong{font-size:clamp(3.35rem,4.7vw,5.25rem);font-weight:450;letter-spacing:-.085em}
+.readout span{font-size:1.28rem;color:var(--mute);font-weight:400;letter-spacing:-.06em}
+.gCaption{text-align:center;color:var(--mute);font-size:.88rem;margin-top:3px}
+.costs{grid-area:costs}
+.price{flex:1;display:flex;justify-content:center;flex-direction:column;gap:5px;margin:6px 0 16px}
+.price strong{font-size:clamp(2.15rem,3vw,3.55rem);font-weight:450;line-height:1.08;letter-spacing:-.065em;font-variant-numeric:tabular-nums}
+.price span,.compare span,.baseline span{color:var(--mute);font-size:.91rem;line-height:1.35}
+.compare,.baseline{display:flex;align-items:baseline;justify-content:space-between;gap:7px}
+.compare{border-top:1px dashed var(--rule);padding:12px 0}
+.compare:last-child{padding-bottom:0}
+.compare b,.baseline b{font-size:clamp(1.24rem,1.61vw,1.85rem);line-height:1.15;font-weight:450;letter-spacing:-.048em}
+#usdSave{color:var(--claret)}
+.volume{grid-area:volume}
+.viewSwitch{display:flex;align-items:center;gap:2px;background:var(--panel);border-radius:24px;padding:3px}
+.viewSwitch button{font-size:.78rem;color:var(--mute);height:25px;border-radius:20px;letter-spacing:-.01em;padding:0 10px;white-space:nowrap}
+.viewSwitch button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.totalOutput{display:flex;align-items:center;gap:12px;margin:17px 0 10px;height:clamp(35px,3vw,52px)}
+#digits{max-width:calc(100% - 65px);height:100%;overflow:visible}
+#f1b{font-size:.84rem;background:var(--claretbg);color:var(--accentText);font-weight:500;line-height:1.7;border-radius:20px;padding:0 9px}
+#dotPlot{position:relative;flex:1;min-height:55px;cursor:crosshair;outline-offset:3px;border-radius:6px}
+#dotArt{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#dotArt .chosen circle{fill:var(--claret)}
+#hover{position:absolute;top:-28px;background:var(--ink);font-size:.8rem;color:var(--bg);border-radius:7px;padding:5px 10px;white-space:nowrap;pointer-events:none}
+#scale{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--faint);margin:7px 3px 0}
+.insight{grid-area:insight;position:relative}
+.insight h3 .icon{stroke:var(--claret);width:19px;height:19px}
+#more,.reset{background:var(--panel);display:flex;align-items:center;justify-content:center;border-radius:20px}
+#more{width:30px;height:30px}
+#more .icon{width:17px;height:17px}
+.insight p{font-size:1rem;font-weight:400;line-height:1.43;color:var(--mute);margin:14px 0 18px;letter-spacing:-.016em;text-wrap:pretty}
+.insight p strong,.insight p em{font-weight:500;color:var(--ink);font-style:normal}
+#pulse{margin:auto calc(-1 * var(--pad)) calc(-1 * var(--pad));height:62px;width:calc(100% + var(--pad) * 2);border-top:1px dashed var(--rule);padding:8px 0}
+#dashboard .ctl{grid-area:settings;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:clamp(24px,3.3vw,60px);row-gap:15px;align-items:center}
+#dashboard .panelHead{grid-column:1/-1;border-bottom:1px dashed var(--rule);padding-bottom:16px}
+#dashboard label[for=s1n]{grid-column:1;grid-row:2/4}
+#dashboard label[for=s1s]{grid-column:1;grid-row:4}
+#dashboard label[for=s1rr]{grid-column:2;grid-row:3}
+#dashboard label.tog{grid-column:2;grid-row:2;border:0;padding:0;min-height:32px}
+#dashboard .ctl p{grid-row:4;grid-column:2;line-height:1.5}
+.ctl .v{color:var(--ink);font-weight:500;font-size:.98rem;border-radius:9px;padding:5px 10px;background:var(--panel);letter-spacing:-.025em}
+.ctl label{font-size:.96rem;font-weight:450;letter-spacing:-.02em}
+.ctl label small{margin-top:0;font-size:.845rem}
+.ctl label:has(:disabled){opacity:.58}
+input[type=range]{--track:linear-gradient(to right,var(--claret) var(--pos),var(--rail) var(--pos));margin-top:9px}
+input[type=range]::-webkit-slider-runnable-track{height:5px}
+input[type=range]::-webkit-slider-thumb{height:17px;width:17px;border:3px solid white;background:var(--ink);box-shadow:0 0 0 1px #0001,0 2px 5px #0003}
+input[type=range]::-moz-range-thumb{background:var(--ink);border:3px solid white}
+input[type=range]:disabled{--claret:var(--mute)}
+.tog input{background:var(--dot)}
+.tog input:checked{background:var(--claret)}
+.tog input:before{box-shadow:0 1px 3px #0002}
+.reset{padding:4px 12px;color:var(--ink);font-size:.85rem;font-weight:400}
+.panelHead .icon{stroke-width:1.6}
+.moreArea{display:grid;grid-template-columns:2fr 1fr;gap:var(--gap);margin:var(--gap) 0 19px}
+.detailStats .price{margin:24px 0}
+.detailStats .price strong{font-size:2.2rem}
+.baseline b{font-size:1.14rem}
+.comparator{height:7px;margin:9px 0 19px;background:var(--pale);mask:radial-gradient(circle at 3.5px 3.5px,black 2.8px,transparent 3.3px) 0 0/10px 7px}
+.comparator>span{display:block;height:100%;background:var(--bar);min-width:6px;transition:width .24s}
+.comparator #chatDots{background:var(--claret)}
+.detailStats .note{margin:0}
+.plot{min-height:360px}
+.plot .chartArea{min-height:210px}
+.grid,.lanes,.steps,.cards,.ex,.rules{gap:var(--gap)}
+.tokenizer h3{margin-bottom:16px}
+.wrap>h3{font-weight:500;letter-spacing:-.045em}
+.tag,.seg button,.btn,.btn.ghost{border-radius:100px}
+.tag{padding:1px 8px}
+.seg button{font-weight:450;padding-inline:16px}
+.seg button[aria-pressed=true]{background:var(--ink)}
+.card p,.card p strong,.note{letter-spacing:-.008em}
+.card strong,.step b,.rules b{font-weight:500}
+.card p strong:first-child{font-size:1.11rem}
+.row .track{height:10px;background:var(--rail);mask:radial-gradient(circle at 5px 5px,black 3.6px,transparent 4px) 0 0/12px 10px}
+.row .track .fill{background:var(--ink)}
+.row .track .fill.b2{background:var(--claret)}
+.row .track .fill.dash{background:repeating-linear-gradient(90deg,var(--ink) 0 12px,transparent 12px 24px)}
+.row .t,.row .n,th,strong{font-weight:500}
+.row .n{letter-spacing:-.03em}
+#models .scroll{padding:0}
+.fig b{font-weight:450;letter-spacing:-.06em}
+.tok span:nth-child(4n+3){background:light-dark(#e8e9ea,#414142)}
+.tok span:nth-child(4n){background:light-dark(#ffd9d9,#5b2228)}
+.rules button[aria-pressed=true],.step.on{background:var(--claretbg);box-shadow:0 0 0 1px var(--claret)}
+.tkin textarea{border:0;border-radius:15px}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes revealDot{from{opacity:0}to{opacity:1}}
+@keyframes breathe{0%,100%{opacity:.55;transform:translateY(2px)}50%{opacity:1;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:no-preference){
+ .band:not([hidden]) .wrap{animation:rise .37s ease-out both}
+ #dashboard>div{animation:rise .46s cubic-bezier(.16,.7,.25,1) both}
+ #dashboard>div:nth-child(2){animation-delay:.045s}#dashboard>div:nth-child(3){animation-delay:.08s}#dashboard>div:nth-child(4){animation-delay:.115s}#dashboard>div:nth-child(5){animation-delay:.15s}
+ #pulse g{animation:breathe 3.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.16s)}
+ .intro #dotArt g,.intro .tick{animation:revealDot .45s ease both;animation-delay:calc(var(--i)*.013s)}
+}
+@media(min-width:1001px) and (max-width:1280px){
+ :root{--pad:18px;--gap:11px;--side:214px;--head:66px}
+ #workspace{gap:17px;padding-inline:16px}
+ .tileHead h3,.panelHead h3{font-size:.98rem}
+ .tileHead>span{font-size:.77rem}
+ .viewSwitch button{font-size:.75rem;padding-inline:7px}
+ .compare span{font-size:.84rem}.compare b{font-size:1.15rem}
+ .readout strong{font-size:3.2rem}
+ .insight p{font-size:.955rem;line-height:1.4;margin:11px 0}
+ .grid{grid-template-columns:1fr 315px}
+ #dashboard .ctl{column-gap:24px}
+ .cards,.rules{grid-template-columns:1fr 1fr}
+ .figs{grid-template-columns:repeat(2,1fr)}
+ #pfigs{grid-template-columns:1fr}
+ .figs .fig:nth-child(odd),#pfigs .fig{padding-left:0;border-left:0}
+}
+@media(min-width:1001px) and (max-height:790px){
+ :root{--head:62px}
+ aside{padding-top:24px;padding-bottom:15px}
+
+ .band{padding-top:23px}
+ #tabs button{height:42px}
+ .lead{margin:8px 0 17px}
+
+ #dashboard{grid-template-rows:235px auto}
+ #dashboard>div{padding:18px}
+ #pulse{height:48px;margin:0 -18px -18px;width:calc(100% + 36px);padding:3px 0}
+ .insight p{margin:10px 0 14px;line-height:1.4}
+ .readout strong{font-size:3.4rem}
+ #dashboard .ctl{row-gap:12px}
+ #dashboard .panelHead{padding-bottom:10px}
+}
+@media(max-width:1000px){
+ :root{--head:62px;--pad:18px;--round:18px;--gap:12px}
+ #workspace{display:block;padding:0 20px}
+ #context{display:none}
+ aside{position:sticky;z-index:15;top:var(--head);height:auto;padding:0;background:var(--page);margin-inline:-20px;overflow:visible}
+ #tabs{flex-direction:row;align-items:center;justify-content:flex-start;gap:4px;padding:12px 20px;overflow:auto;scrollbar-width:none}
+ #tabs button{font-size:.9rem;padding-inline:15px;height:38px;gap:8px}
+ #tabs button[aria-selected=true]:after{display:none}
+ #tabs .icon{width:16px}
+ h1{font-size:.9rem;margin-left:14px;padding-left:14px}
+ .band{padding-top:12px}.lead{margin-bottom:18px}
+ .grid{grid-template-columns:1fr 290px}
+ .cards,.steps,.rules{grid-template-columns:1fr 1fr}
+ .figs{grid-template-columns:1fr 1fr}
+ .figs .fig:nth-child(odd){border:0;padding-left:0}
+ .viewSwitch button{padding-inline:7px}
+ .compare b{font-size:1.2rem}
+ .insight p{font-size:.96rem;line-height:1.38;margin-block:12px}
+ .grid.recall{grid-template-columns:1fr}
+ #dashboard .ctl{column-gap:18px}
+ #pfigs{grid-template-columns:1fr}
+ #pfigs .fig{padding:0;border:0}
+ html{scroll-padding-top:136px}
+}
+@media(max-width:830px){
+ h1{display:none}
+ #dashboard{grid-template-columns:1fr 1fr;grid-template-areas:'gauge costs' 'volume volume' 'settings settings' 'insight insight';grid-template-rows:232px 235px auto auto}
+ .readout strong{font-size:3.4rem}
+ .moreArea{grid-template-columns:1fr}
+ .grid{grid-template-columns:100%}
+ .grid .ctl{grid-column:1;grid-row:1}
+ .tileHead h3{font-size:1.03rem}
+ .insight p{font-size:1rem}
+ #pulse{height:66px}
+ .grid.recall{grid-template-columns:100%}
+}
+@media(max-width:600px){
+ :root{--head:58px;--gap:10px;--pad:16px}
+ #workspace{padding:0 13px}.top .wrap{padding:0 14px}
+ #brand{font-size:1.16rem;gap:8px}.logo{width:31px;height:31px}
+ .actions{gap:6px;padding:0}.actions button,#t-sources{font-size:.86rem;height:34px;min-width:34px}
+ #t-sources{padding-inline:11px;gap:6px}#full{display:none}
+ #focus{font-size:0;gap:0;padding:0;width:34px}
+ aside{margin-inline:-13px}#tabs{padding:10px 13px;gap:0}
+ #tabs button{height:37px;font-size:.885rem;padding-inline:12px}
+ .band{padding-top:10px}.band h2{font-size:1.6rem;line-height:1.12}
+ .lead{font-size:1rem;margin:10px 0 18px}
+ .tileHead>span{display:none}
+ .tileHead h3{font-size:.96rem}
+ #dashboard{grid-template-rows:clamp(182px,47vw,225px) 202px auto auto}
+ .readout strong{font-size:10vw}.readout span{font-size:1rem}
+ .price strong{font-size:clamp(1.6rem,6.8vw,2rem)}
+ .costs,.gauge{padding:13px}
+ .compare{padding:8px 0;gap:3px;align-items:center}
+ .compare b{font-size:1rem}.compare span,.price span,.gCaption{font-size:.8rem}
+ .price{margin:0 0 8px;gap:2px}.meter{margin:2px 0}
+ .viewSwitch button{height:24px;font-size:.76rem}
+ .totalOutput{height:32px;margin:10px 0}
+ #dashboard .ctl{display:flex;align-items:stretch;gap:15px}
+ #dashboard label.tog{border-top:1px dashed var(--rule);padding-top:15px}
+ #dashboard .panelHead{padding-bottom:12px}
+ .ctl label{font-size:.94rem}
+ .wrap>h3{font-size:1.3rem;margin-top:30px!important}
+ .legend{font-size:.84rem;gap:5px 15px}
+ .cards,.cards:has(.card:nth-child(4)),.rules,.ex,.steps,.lanes{grid-template-columns:1fr}
+ .grid.recall>div:not(.ctl){padding:0}
+ .figs{gap:10px}.figs .fig{padding:4px}.figs .fig+.fig{padding-left:8px}
+ .figs .fig b{font-size:1.4rem}
+ .pile{min-height:120px}.seg button{padding:8px 12px}
+ #imgp+.figs{grid-template-columns:1fr}#imgp+.figs .fig{border:0;padding:0}
+ .tokenizer .figs{grid-template-columns:1fr 1fr}
+ #messages .wrap>p:has(#play3){flex-wrap:wrap}
+}
+@media(max-width:380px){
+ #dashboard{grid-template-rows:174px 194px auto auto}
+ .costs,.gauge{padding:11px}
+ .compare span{font-size:.75rem}.compare b{font-size:.92rem}.compare{padding-top:6px;padding-bottom:6px}
+ .tileHead h3{font-size:.89rem}
+ .panelHead h3{font-size:1rem}
+ .viewSwitch button{padding-inline:5px}.actions .icon{width:16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Workshop identity */
+:root{--brand:#ff3030;--claret:var(--brand);--accentText:var(--brand);--claretbg:#fff0f0;--redInk:#b3262a}
+[data-theme=dark]{--claret:var(--brand);--accentText:var(--brand);--claretbg:#3b2024;--redInk:#ff9999}
+#brand{gap:20px;letter-spacing:-.043em;font-size:clamp(1.05rem,1.52vw,1.43rem);font-weight:550;white-space:nowrap}
+#brand .logo{width:93px;height:auto;color:var(--brand);flex:none}
+#brand>span{border-left:1px solid var(--rule);padding:3px 0 3px 20px}
+.top h1{font-size:.92rem;margin-left:19px;padding-left:19px}
+#focus,.ill,#f1b,.blk.q{color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 15%,transparent)}
+#focus .icon{color:var(--brand)}
+#focus[aria-pressed=true]{color:var(--bg)}
+.ill:before{content:'';display:inline-block;width:6px;height:6px;border-radius:20px;background:var(--brand);margin-right:5px;vertical-align:1px}
+#usdSave{font-weight:500}
+aside{padding-top:27px}
+#tabs{padding-top:0}
+#tabs button[aria-selected=true]:after{background:var(--brand)}
+#tabs button:hover:not([aria-selected=true]) .icon{color:var(--brand)}
+.topSim,.belowSim{display:grid;grid-template-columns:minmax(0,1.96fr) minmax(318px,1fr);gap:var(--gap);margin:0 0 var(--gap)}
+.topSim .ctl{grid-column:2;grid-row:1;gap:14px;justify-content:space-between}
+.topSim .ctl .tog{padding-top:14px}
+.topSim .plot{grid-column:1;min-height:352px}
+.topSim .legend{row-gap:5px;margin:14px 0 8px}
+.topSim .panelHead h3{font-size:1.2rem}
+.topSim .chartArea{min-height:207px}
+.topSim .plot .icon{color:var(--brand)}
+#dashboard{grid-template-areas:'gauge costs volume';grid-template-rows:clamp(236px,18.3vw,310px)}
+.belowSim{margin-top:var(--gap);grid-template-columns:1.15fr 1fr}
+.belowSim .insight{grid-area:auto}
+.belowSim .insight p{line-height:1.54}
+.belowSim #pulse{height:82px;padding-top:13px}
+.belowSim .price{margin:14px 0 20px}
+.belowSim .comparator{margin-bottom:13px}
+#length .grid.recall{grid-template-columns:minmax(0,1.45fr) minmax(240px,1fr);align-items:center;gap:clamp(20px,3vw,52px)}
+#u1{height:270px;overflow:visible}
+.takeaway{font-size:1.25rem;font-weight:500;line-height:1.3;letter-spacing:-.03em;padding-left:15px;margin-bottom:15px;border-left:3px solid var(--brand)}
+.recall p{color:var(--mute)}
+.compareNav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap}
+.compareNav .note{margin:0}
+#providers button{background:var(--bg);border:0}
+#providers button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+.spend h3{font-weight:500;margin-bottom:8px}
+#models .spend{grid-template-columns:minmax(0,1.9fr) minmax(315px,1fr)}
+.spend .inputs{font-size:.94rem;color:var(--mute)}
+.spend .inputs strong{color:var(--ink)}
+#mrows{gap:9px}
+#mrows h4,.story h4,.cyclePanel h4,.rulePair h4{margin:0;font-weight:500;letter-spacing:-.03em;line-height:1.25}
+#mrows h4{font-size:1.01rem;padding:13px 0 2px;border-top:1px dashed var(--rule);margin-top:6px}
+#mrows .row{grid-template-columns:minmax(115px,26%) 1fr minmax(76px,auto);gap:11px}
+#mrows .row .track{grid-row:1;grid-column:2;height:8px;background:var(--rail);mask:none;border-radius:5px}
+#mrows .row .fill{min-width:2px;height:100%}
+#mrows .row .t{font-weight:400}
+.spend .note{margin-bottom:0}
+#models .billing,#chatGuide p{font-size:.95rem;color:var(--mute)}
+#models .billing{border-top:1px dashed var(--rule);padding-top:16px}
+.billing strong{display:block;color:var(--ink);margin-bottom:4px}
+#models #eff{gap:4px}
+#eff button{font-size:.875rem;padding:6px 11px}
+#chatGuide,.cyclePanel,.story,#rules{background:var(--bg);border-radius:var(--round);box-shadow:var(--shadow);padding:var(--pad)}
+#chatGuide{margin-top:var(--gap)}
+#chatGuide h3{margin:0 0 9px;font-weight:500}
+#chatGuide p+p{margin-top:5px}
+#ptab small{margin-left:10px;font-size:.81rem;color:var(--mute)}
+#ptab th,#ptab td{padding:12px 20px}
+
+
+#models #mgrid strong{display:block;color:var(--ink);margin-bottom:4px}
+#skills .grid .ctl{gap:16px}
+.cyclePanel{display:grid;grid-template-columns:minmax(320px,1fr) minmax(0,1.15fr);align-items:center;gap:3%}
+.wheel{width:min(100%,395px);margin:auto;position:relative;aspect-ratio:1}
+.wheel>svg{position:absolute;width:100%;height:100%;inset:0}
+#loop{position:absolute;inset:0}
+#loop button{display:flex;position:absolute;align-items:center;justify-content:center;flex-direction:column;gap:6px;width:25%;transform:translate(-50%,-50%);font-size:1rem;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+#loop button:nth-child(1){left:50%;top:13%}
+#loop button:nth-child(2){left:87%;top:50%}
+#loop button:nth-child(3){left:50%;top:87%}
+#loop button:nth-child(4){left:13%;top:50%}
+#loop button>span,.storyHeading i,.parallel i{display:grid;place-items:center;border-radius:50%;background:var(--panel);color:var(--ink)}
+#loop button>span{width:clamp(42px,4.2vw,55px);aspect-ratio:1;border:1px solid var(--rule);transition:box-shadow .3s,background .3s}
+#loop button[aria-pressed=true]>span{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:0 0 0 6px var(--claretbg)}
+#loop button:hover>span{border-color:var(--brand)}
+#loop .icon,.storyHeading .icon{width:23px;height:23px}
+#play6,#demo{display:flex;justify-content:center;align-items:center;gap:7px;background:var(--ink);color:var(--bg);border-radius:30px;font-weight:500;font-size:.9rem;letter-spacing:-.012em;padding:11px 17px;white-space:nowrap}
+#play6{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1}
+#play6 .icon,#demo .icon{width:14px;height:14px;fill:currentColor}
+#play6[aria-pressed=true] .icon{display:none}
+#play6[aria-pressed=true]>span:first-child{width:10px;height:12px;border-inline:3px solid currentColor}
+#play6:hover,#demo:hover{box-shadow:0 0 0 4px var(--claretbg)}
+.cycleCopy{padding:10px clamp(6px,2.1vw,36px) 10px 0}
+.micro,.sample>span,.rulePair>div>span{display:inline-flex;align-items:center;gap:7px;font-size:.86rem;color:var(--mute);font-weight:500;line-height:1.3}
+.micro:before,.afterEx>span:before,.beforeEx>span:before{content:'';width:7px;height:7px;border-radius:100%;background:var(--brand);flex:none}
+.cycleCopy h4{font-size:clamp(1.96rem,3vw,3rem);margin:8px 0 10px;letter-spacing:-.056em}
+.cycleCopy>p{font-size:1.05rem;color:var(--mute);max-width:45ch}
+.sample{padding:16px 21px 18px;background:var(--panel);border-radius:15px;margin-top:22px}
+.sample p{margin-top:5px;font-size:1rem;line-height:1.48}
+.flowGrid{display:grid;grid-template-columns:minmax(195px,1fr) 8% minmax(185px,1fr) 8% minmax(205px,1fr);align-items:stretch}
+.storyHeading{display:flex;align-items:center;gap:12px;min-height:54px;margin-bottom:14px}
+.storyHeading i{width:44px;height:44px;background:var(--claretbg);color:var(--brand);flex:none}
+.story h4{font-size:1.3rem}
+.storyHeading p{font-size:.9rem;color:var(--mute);line-height:1.3;margin-top:2px}
+.template,.mockGrid,.parallel{height:170px}
+.template,.mockGrid,.parallel>div{border:1px solid var(--rule);border-radius:15px}
+.template{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px clamp(10px,1vw,20px);background:var(--panel)}
+.template strong{letter-spacing:-.025em}
+.template>div{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:.91rem}
+.template .icon,.mockGrid .icon{width:16px;height:16px;stroke-width:2.4;color:var(--brand)}
+.parallel{display:flex;flex-direction:column;gap:12px}
+.parallel>div{padding-inline:clamp(9px,1vw,17px);display:flex;align-items:center;gap:10px;flex:1}
+.parallel b{display:block;color:var(--ink);font-weight:500;font-size:1rem}
+.parallel i{flex:none;width:34px;height:34px}
+.parallel span{font-size:.88rem;color:var(--mute);line-height:1.4}
+.reportIcon{margin-left:auto}
+.fork{width:100%;height:170px;margin-top:68px;overflow:visible}
+.fork path{stroke:var(--dot);stroke-width:1.9;vector-effect:non-scaling-stroke;fill:none;stroke-dasharray:3 4}
+.fork circle{fill:var(--brand)}
+.mockGrid{display:grid;grid-template-columns:1fr 1.15fr .8fr;grid-template-rows:repeat(4,1fr);overflow:hidden}
+.mockGrid>*{display:grid;place-items:center;font-size:.855rem;border-bottom:1px solid var(--rule);line-height:1.2}
+.mockGrid>*:nth-child(3n+1){justify-content:start;padding-left:11px}
+.mockGrid>*:nth-last-child(-n+3){border:0}
+.mockGrid b{font-weight:500;background:var(--panel)}
+.storyFoot{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed var(--rule);margin-top:22px;padding-top:18px;gap:14px;color:var(--mute)}
+.storyFoot p{font-size:.98rem}
+@keyframes replay{0%{opacity:.38}15%,88%{opacity:1}30%{box-shadow:0 0 0 3px var(--claretbg);border-color:var(--brand)}100%{opacity:1}}
+@keyframes trail{from{stroke-dashoffset:42;stroke:var(--brand)}to{stroke-dashoffset:0;stroke:var(--brand)}}
+.running .template,.running .parallel>div,.running .mockGrid{animation:replay 1.45s ease both}
+.running .parallel>div{animation-delay:1.1s}
+.running .mockGrid{animation-delay:2.4s}
+.running .fork path{animation:trail .8s linear .65s}
+.running .fork.join path{animation-delay:1.85s}
+#rules{padding-block:3px}
+.rulePair{display:grid;grid-template-columns:minmax(165px,.68fr) 1.05fr 1.05fr;gap:clamp(15px,2.1vw,38px);padding-block:24px;align-items:start}
+.rulePair+.rulePair{border-top:1px solid var(--rule)}
+.rulePair h4{font-size:1.15rem;letter-spacing:-.025em}
+.rulePair p{font-size:1rem;white-space:pre-line;overflow-wrap:anywhere;line-height:1.52;margin-top:7px;color:var(--mute)}
+.rulePair>div:first-child p{font-size:.94rem}
+.rulePair .afterEx p{color:var(--ink)}
+.rulePair .beforeEx>span:before{background:var(--dot)}
+.rulePair .afterEx>span{color:var(--ink)}
+#skills #vrows{gap:14px}
+@media(min-width:1001px) and (max-width:1220px){.top h1{display:none}.topSim{grid-template-columns:1fr 305px}.flowGrid{grid-template-columns:1fr 5% 1fr 5% 1fr}.template>div{font-size:.865rem}.reportIcon{display:none}.storyHeading i{width:35px;height:35px}}
+@media(max-width:1000px){.top h1{display:none}aside{padding-top:0}#tabs{padding-top:11px}.topSim{grid-template-columns:1fr 295px}.flowGrid{grid-template-columns:1fr 5% 1fr 5% 1fr}.storyHeading i{width:34px;height:34px}}
+@media(max-width:900px){.topSim,.belowSim,#models .spend{grid-template-columns:1fr}.topSim .ctl{grid-row:2;grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:14px 25px}.topSim .ctl .panelHead{grid-column:1/-1}.topSim .ctl .tog{border:0;padding:0}.topSim .ctl p{grid-column:1/-1}.topSim .plot{min-height:330px}.topSim .ctl label[for="s1n"],.topSim .ctl label[for="s1s"]{align-self:start}.belowSim #pulse{height:72px}#length .grid.recall{grid-template-columns:1fr}.flowGrid{grid-template-columns:1fr 4% 1fr 4% 1fr}.reportIcon{display:none}.rulePair{grid-template-columns:1fr 1fr}.rulePair>div:first-child{grid-column:1/-1}.rulePair>div:first-child p{margin-top:3px}.template>div{font-size:.85rem}}
+@media(max-width:830px){#dashboard{grid-template-areas:'gauge costs' 'volume volume';grid-template-rows:224px 230px}}
+@media(max-width:740px){
+ .cyclePanel{grid-template-columns:1fr;gap:17px}.wheel{width:min(100%,345px)}.cycleCopy{padding:18px 0 0;border-top:1px dashed var(--rule)}
+ .flowGrid{display:flex;flex-direction:column;gap:0;align-items:center}
+ .flowGrid>div{width:min(100%,470px)}.storyHeading i{width:41px;height:41px}.storyHeading{min-height:auto;margin-bottom:11px}
+ .template,.mockGrid,.parallel{height:151px}.template>div{font-size:.93rem}.template{padding-left:20px;gap:8px}
+ .fork{width:35px;height:55px;margin:1px 0;transform:rotate(90deg) scale(1.55,.65)}
+ .reportIcon{display:block}.storyFoot{flex-wrap:wrap}
+ .parallel{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:10px}
+ .parallel>div{padding:13px 6px;flex-direction:column;text-align:center;gap:7px}
+ .parallel .reportIcon{display:none}
+ #brand{gap:11px;font-size:1rem}#brand .logo{width:75px}#brand>span{padding-left:11px}
+ .actions{gap:5px}#focus{font-size:0;gap:0;width:36px;padding:0}
+ #full{display:none}#t-sources{padding-inline:10px}
+}
+@media(max-width:600px){
+ #dashboard{grid-template-rows:clamp(182px,47vw,225px) 202px}
+ #tabs{padding-top:10px}
+ .topSim .ctl{display:flex;gap:13px}
+ .topSim .ctl .tog{border-top:1px dashed var(--rule);padding-top:14px}
+ .topSim .plot{min-height:318px}.topSim .legend{margin-top:9px}.topSim .chartArea{min-height:190px}
+ #brand{font-size:.96rem;gap:9px;white-space:normal;text-align:left;line-height:1.08;flex:1}
+ #brand .logo{width:64px}#brand>span{padding:1px 0 1px 9px;max-width:120px}
+ .actions{padding-left:4px;gap:4px}#t-sources,#focus{font-size:0;gap:0;width:34px;padding:0}
+ #mrows .row{grid-template-columns:1fr auto;gap:6px}
+ #mrows .row .track{grid-column:1/-1;grid-row:2}
+ .compareNav{gap:8px}.compareNav .note{display:none}#providers{gap:4px}
+ #providers button{font-size:.86rem;padding-inline:11px}
+ #ptab{min-width:0;font-size:.9rem}#ptab th,#ptab td{padding:12px 7px;font-size:.86rem}#ptab small{display:block;margin:4px 0 0}
+ .rulePair{grid-template-columns:1fr;gap:14px}.rulePair .afterEx{padding-left:12px;border-left:2px solid var(--brand)}
+ #loop button{font-size:.91rem;gap:4px}#play6{padding:10px 13px;font-size:.82rem}#loop button>span{width:38px}
+ .sample{padding:15px}#u1{height:235px}
+}
+@media(max-width:365px){#brand .logo{width:53px}#brand>span{font-size:.86rem;max-width:102px}.top .wrap{padding-inline:9px}.actions{gap:2px}.viewSwitch button{padding-inline:4px}#providers button{padding-inline:8px;font-size:.8rem}#play6{padding:8px 11px;font-size:.75rem}#loop button{font-size:.85rem}.mockGrid>*{font-size:.8rem}}
+
+#models #mgrid{display:block;padding:0;background:var(--bg);border-radius:var(--round);box-shadow:var(--shadow);overflow:hidden;margin:16px 0}
+#models .guideTable{min-width:0;width:100%;table-layout:fixed;border-collapse:collapse;line-height:1.45}
+#models .guideTable :is(th,td){text-align:left;padding:18px var(--pad);vertical-align:top;border-bottom:1px solid var(--rule)}
+#models .guideTable th:first-child{width:24%}
+#models .guideTable thead th{padding-block:15px;font-size:.95rem;background:var(--panel);color:var(--ink);font-weight:500;letter-spacing:-.02em}
+#models .guideTable tbody th{color:var(--ink);background:var(--bg);font-size:1.05rem;font-weight:500;letter-spacing:-.024em}
+#models .guideTable tbody tr:last-child>*{border-bottom:0}
+#models .guideTable td+td{border-left:1px solid var(--rule)}
+#models #mgrid .card{padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#models #mgrid .card strong{font-size:1.08rem;font-weight:550;letter-spacing:-.025em}
+#models #mgrid .card p{font-size:1rem;color:var(--mute);line-height:1.46}
+#models .familyMark{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--ink);vertical-align:2px}
+#models .familyMark.OpenAI{background:var(--brand)}
+#models .mobileFamily{display:none}
+@media (max-width:740px){
+ #models .guideTable :is(tbody,tr,td,th){display:block;width:100%!important}
+ #models .guideTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #models .guideTable tbody th{background:var(--panel);padding:11px 16px;font-size:1.04rem}
+ #models .guideTable tbody tr td{padding:14px 16px;border:0}
+ #models .guideTable tbody tr td+td{border-left:none;border-top:1px dashed var(--rule)}
+ #models .mobileFamily{display:block;font-size:.84rem;margin-bottom:4px;color:var(--mute)}
+ #models .familyMark{height:6px;width:6px;margin-right:6px}
+}
+/* V5 · facilitator tools */
+#tabs button{font-size:.92rem;height:clamp(38px,5.3vh,46px);gap:10px;letter-spacing:-.02em}
+#tabs{padding-bottom:18px;gap:3px}
+#tabs #t-challenge{margin-top:15px}
+#tabs #t-challenge:before{content:'';position:absolute;left:15px;right:15px;top:-10px;height:1px;background:var(--dot)}
+aside{padding-top:22px}
+aside nav{flex-shrink:0}
+#tabs button[aria-selected=true]:after{flex:none}
+.vHead,.vLite,.vSolid,.vSwitch,.vKicker,.pickModel{display:flex;align-items:center;gap:10px}
+.vHead,.vSwitch,.pickModel{justify-content:space-between}
+.vHead{flex-wrap:wrap}
+.vHead h3,.vHead h4,.vPanel h3{margin:0;font-weight:500;letter-spacing:-.032em}
+.vHead h4{font-size:1.04rem}
+.vLite,.vSolid{display:inline-flex;justify-content:center;min-height:40px;padding:9px 16px;font-weight:500;line-height:1.25;font-size:.92rem;letter-spacing:-.015em;border-radius:32px;text-decoration:none}
+.vSolid,.vPanel .vSolid{background:var(--ink);color:var(--bg)}
+.vSolid:hover{box-shadow:0 0 0 4px var(--claretbg)}
+.vLite{background:var(--panel);color:var(--ink)}
+.vHead>.vLite:only-of-type{box-shadow:0 0 0 1px var(--rule)}
+.vLite:hover{background:var(--rail)}
+.vSolid .icon,.vLite .icon{width:16px;height:16px}
+.vPanel,.metricStrip>div{border-radius:var(--round);box-shadow:var(--shadow);background:var(--bg);padding:var(--pad)}
+.vPanel .note:last-child{margin-bottom:0}
+.vKicker{font-size:.9rem;font-weight:500;color:var(--mute)}
+.vKicker:before{content:'';background:var(--brand);height:7px;width:7px;border-radius:50%;flex:none}
+.vInset{background:var(--panel);border-radius:15px;padding:18px 20px;line-height:1.48}
+.vInset b,.vInset strong{font-weight:550;letter-spacing:-.018em}
+.vInset p{margin-top:5px;color:var(--mute)}
+.vSwitch{font-size:.94rem;cursor:pointer;margin:14px 0 0;border-top:1px dashed var(--rule);padding:15px 0 0}
+.vSwitch input{appearance:none;flex:none;width:40px;height:23px;border-radius:20px;margin:0;padding:3px;background:var(--dot);cursor:pointer}
+.vSwitch input:before{content:'';display:block;width:17px;height:17px;background:#fff;box-shadow:0 1px 3px #0002;border-radius:50%;transition:transform .18s}
+.vSwitch input:checked{background:var(--brand)}
+.vSwitch input:checked:before{transform:translateX(17px)}
+.vRow{display:grid;grid-template-columns:1.27fr 1fr 1fr;gap:10px;border-bottom:1px solid var(--rule);padding:12px 0;align-items:center;line-height:1.35;font-size:.95rem;text-align:left;width:100%}
+.vRow:last-child{border:0}
+.vRow b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.vRow>span{color:var(--mute)}
+.vCols{font-size:.88rem;color:var(--mute)}
+.restartCompare,.ledger{margin-top:var(--gap)}
+#restartTable .vRow:last-child b:last-child{background:var(--claretbg);border-radius:10px;padding:7px 10px;justify-self:end}
+#readSteps button{padding:7px 12px}
+.readLayout,.pickLayout,.caseLayout,.quizData{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1.3fr) minmax(295px,1fr);align-items:start}
+.readLayout{margin:24px 0;gap:24px;align-items:stretch}
+#transcript{display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:328px}
+.turn{display:grid;grid-template-columns:84px 1fr 46px;align-items:center;padding:11px 15px;border-radius:13px;border:1px solid var(--rule);gap:1px 10px;font-size:.96rem;line-height:1.36;position:relative;overflow:hidden}
+.turn small,.turn em{font-size:.78rem;color:var(--mute);font-style:normal}
+.turn small{grid-column:1;grid-row:1;font-weight:500;color:var(--ink);letter-spacing:-.012em}
+.turn em{grid-row:2;grid-column:1}
+.turn>span{grid-row:1/3;grid-column:2}
+.turn b{grid-area:1/3/3/4;text-align:right;font-weight:500}
+.turn.inst,.turn.doc{background:var(--panel)}
+.turn.reused{border-style:dashed;background:var(--panel)}
+.turn.new{background:var(--claretbg);border-color:transparent}
+.turn.new:before{content:'';position:absolute;top:10px;bottom:10px;left:0;width:3px;background:var(--brand)}
+.turn.scan{animation:litTurn .59s ease both;animation-delay:calc(.16s * var(--step))}
+@keyframes litTurn{0%{opacity:.42}40%{opacity:1;box-shadow:inset 0 0 0 1.6px var(--brand)}100%{opacity:1;box-shadow:none}}
+.readBill{padding:20px;background:var(--panel);border-radius:16px;align-self:center}
+#readCount{font-size:1.34rem;letter-spacing:-.042em;font-weight:500}
+.readTrack{display:flex;border-radius:7px;overflow:hidden;gap:2px;height:18px;margin:20px 0}
+#readItems>div{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--mute);margin:8px 0}
+#readItems b{margin-left:auto;color:var(--ink);font-weight:500}
+#readItems i{width:9px;height:9px;border-radius:3px}
+.readBill i.inst{background:#828289}.readBill i.doc{background:#47474d}.readBill i.cached{background:var(--ink)}.readBill i.old{background:#acaeb7}.readBill i.new{background:var(--brand)}
+.readBill .vSwitch{margin-bottom:14px;border-color:var(--dot)}
+.readBill .vHead span{font-size:.9rem;color:var(--mute)}
+.readBill .note{font-size:.86rem}
+.quizBox{padding:clamp(21px,3vw,44px)}
+#quizNav{display:flex;gap:6px}
+#quizNav button{border-radius:50%;background:var(--panel);width:36px;height:36px;font-size:.9rem}
+#quizNav button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+#quizQuestion{margin:28px 0;max-width:49ch;font-weight:500;line-height:1.2;font-size:clamp(1.45rem,2.1vw,2.2rem);letter-spacing:-.043em;text-wrap:pretty}
+#quizChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#quizChoices button,#taskSet button{display:flex;align-items:center;gap:14px;padding:17px 19px;border-radius:15px;text-align:left;letter-spacing:-.021em;line-height:1.35;border:1px solid var(--rule);font-size:1.07rem;color:var(--ink)}
+#quizChoices button:hover:not(:disabled),#taskSet button:hover,#ruleList button:hover,#levers button:hover{background:var(--panel)}
+#quizChoices button b{display:grid;place-items:center;flex:none;width:35px;height:35px;border-radius:50%;background:var(--panel);font-weight:500;font-size:.92rem}
+#quizChoices button[aria-pressed=true],#taskSet button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#quizChoices button[aria-pressed=true] b,.quizBox #quizChoices button.correct b{color:var(--bg);background:var(--ink)}
+#quizChoices button.correct{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand);background:var(--claretbg)}
+#quizChoices button:disabled{cursor:default;opacity:1}
+.quizFoot{margin-top:23px;color:var(--mute);font-size:.98rem}
+.quizData{border-top:1px dashed var(--dot);padding:22px 0;margin-top:18px;gap:30px;align-items:center}
+#quizResult,.pickModel b{font-size:clamp(1.7rem,2.6vw,2.75rem);letter-spacing:-.052em;line-height:1.1;font-weight:500}
+#quizWhy{margin-top:10px;color:var(--mute);max-width:54ch}
+.vBar{height:11px;background:var(--rail);border-radius:8px;overflow:hidden;margin:9px 0 17px}
+.vBar i{display:block;background:var(--ink);height:100%;border-radius:inherit;transform-origin:left center;animation:drawV .65s ease both}
+.vBar:last-child i{background:var(--brand)}
+@keyframes drawV{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#quizArt b,#caseBars b{font-size:1.22rem;font-weight:500;letter-spacing:-.035em}
+#quizArt span,#caseBars span{color:var(--mute);font-size:.94rem}
+.pickLayout{align-items:stretch;grid-template-columns:1.04fr 1fr}
+#taskSet{display:grid;gap:9px;margin:18px 0 24px}
+#taskSet button{padding:13px 15px;gap:12px;font-size:1rem}
+#taskSet button:before{content:'';flex:none;width:14px;height:14px;border-radius:50%;border:1px solid var(--dot)}
+#taskSet button[aria-pressed=true]:before{background:var(--brand);border-color:var(--brand);box-shadow:inset 0 0 0 3px var(--bg)}
+#goalSet{margin-top:15px}
+#goalSet button,#familySet button{padding:8px 12px}
+.pickResult{display:flex;flex-direction:column}
+.pickResult .vKicker{margin:35px 0 13px}
+.pickModel{flex-wrap:wrap;justify-content:flex-start;gap:12px}
+#pickEffort{background:var(--claretbg);padding:4px 11px;border-radius:25px;font-size:.88rem}
+#pickReason{margin:19px 0;color:var(--mute);max-width:46ch}
+.pickResult .vInset{margin-bottom:24px}
+#pickLink{margin-top:auto;align-self:flex-start}
+#mrows .row.picked{background:var(--claretbg);box-shadow:0 0 0 5px var(--claretbg);border-radius:5px}
+.metricStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.metricStrip>div{display:flex;flex-direction:column;gap:6px}
+.metricStrip span,.metricStrip small{color:var(--mute);font-size:.93rem}
+.metricStrip strong{display:block;font-weight:500;font-variant-numeric:tabular-nums;font-size:clamp(1.8rem,3vw,3.35rem);letter-spacing:-.064em;line-height:1.25}
+.metricStrip>div:last-child{background:var(--ink);color:var(--bg)}
+.metricStrip>div:last-child :is(span,small){color:inherit;opacity:.82}
+.metricStrip>div:last-child span:before{content:'';display:inline-block;width:7px;height:7px;background:var(--brand);border-radius:50%;margin-right:7px;vertical-align:2px}
+.caseLayout{grid-template-columns:1.42fr minmax(280px,1fr);align-items:stretch}
+#levers .vRow{font-size:.93rem;min-height:51px}
+#levers .vRow span{display:flex;align-items:center;color:var(--ink);gap:8px;font-weight:500}
+#levers .vRow b{font-weight:400;color:var(--mute)}
+#levers .vRow[aria-pressed=true] b:last-child{color:var(--ink);font-weight:500}
+#levers i{display:grid;place-items:center;height:18px;width:18px;border-radius:6px;background:var(--panel);border:1px solid var(--dot);flex:none}
+#levers [aria-pressed=true] i{border-color:var(--brand);background:var(--brand)}
+#levers [aria-pressed=true] i:before{content:'';height:8px;width:4px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#caseBars{margin:24px 0}
+.compareTotals label:first-of-type{display:grid;align-items:center;grid-template-columns:1fr auto;gap:7px;font-size:.95rem}
+#briefNum{background:var(--panel);min-width:40px;border-radius:8px;padding:5px 12px;text-align:center;font-weight:500}
+.ledger details{padding:15px 0 0;border-top:1px solid var(--rule);color:var(--mute)}
+.ledger summary{cursor:pointer;font-weight:500;color:var(--ink)}
+.ledger details p{margin-top:10px;max-width:96ch}
+#ruleList{padding-block:3px}
+#ruleList button{width:100%;display:grid;grid-template-columns:44px 1fr minmax(128px,17%);align-items:center;gap:15px;text-align:left;padding:19px 0;border-bottom:1px solid var(--rule)}
+#ruleList button:last-child{border:none}
+#ruleList button>span:first-child{width:39px;height:39px;border-radius:14px;background:var(--panel);display:grid;place-items:center;font-size:1.15rem;font-weight:500}
+#ruleList button:hover>span:first-child{color:var(--bg);background:var(--ink)}
+#ruleList b{display:block;font-weight:500;font-size:1.1rem;letter-spacing:-.025em}
+#ruleList button span span{display:block;max-width:78ch;margin-top:4px;color:var(--mute);font-size:.96rem;line-height:1.45}
+#ruleList small{text-align:right;font-size:.86rem;color:var(--mute)}
+#golden .vInset{margin-top:var(--gap);border-left:3px solid var(--brand);border-radius:0 13px 13px 0;background:var(--bg)}
+@media(max-width:1120px){#tabs button{font-size:.88rem;padding-left:12px;gap:8px}.caseLayout{grid-template-columns:1.48fr 1fr}.turn{grid-template-columns:76px 1fr 39px;font-size:.9rem;padding-inline:11px}.readLayout{gap:14px}.vRow{gap:6px}.caseOptions .vRow{font-size:.88rem}}
+@media(max-width:1000px){#tabs{gap:2px;padding:10px 12px}#tabs button{height:38px}#tabs #t-challenge{margin:0 0 0 10px}#tabs #t-challenge:before{left:-6px;right:auto;top:8px;bottom:8px;width:1px;height:auto}aside nav{overflow:hidden}}
+@media(max-width:810px){.pickLayout,.caseLayout,.quizData,.readLayout{grid-template-columns:1fr}.quizData{gap:15px}#transcript{min-height:0}.metricStrip>div{padding:15px}.vRow{font-size:.91rem}#ruleList button{grid-template-columns:38px 1fr}#ruleList small{display:none}.pickResult .vKicker{margin-top:22px}}
+@media(max-width:600px){.vHead{gap:12px}.vLite,.vSolid{font-size:.87rem;min-height:37px}.metricStrip{grid-template-columns:1fr}.metricStrip>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}.metricStrip strong{grid-area:1/2/3/3;font-size:1.6rem}.metricStrip small,.metricStrip span{font-size:.83rem}#quizChoices{grid-template-columns:1fr;gap:9px}#quizChoices button{padding:10px;font-size:.98rem}#quizQuestion{font-size:1.36rem;margin:20px 0}#quizNav button{width:32px;height:32px}.quizBox{padding:17px}.vRow,#levers .vRow{font-size:.84rem;overflow-wrap:anywhere;letter-spacing:-.014em}.vRow{grid-template-columns:1.2fr 1fr 1fr}.turn{grid-template-columns:67px 1fr 34px;font-size:.87rem;gap:3px;padding:9px}.turn em,.turn small{font-size:.74rem}.readBill{padding:14px}#readSteps button{padding:5px 8px;font-size:.84rem}#readSteps{gap:3px}#ruleList button{gap:10px;align-items:start}#ruleList button>span:first-child{width:31px;height:31px;border-radius:10px}#ruleList b{font-size:1.01rem}.vSwitch{font-size:.89rem}#goalSet button{padding:6px 9px;font-size:.86rem}.vKicker{font-size:.85rem}#restartTable .vRow:last-child b:last-child{padding:6px}.vPanel .vHead h3{font-size:1.14rem}}
+@media(prefers-reduced-motion:reduce){.turn.scan,.vBar i{animation:none}}
+#reportTitle,#quizAnswer{scroll-margin-top:calc(var(--head) + 22px)}
+@media(max-width:1000px){#reportTitle,#quizAnswer{scroll-margin-top:calc(var(--head) + 82px)}aside{padding-top:0}}
+
+</style>
+</head>
+<body>
+<header>
+<div class="top"><div class="wrap">
+<button id="brand" title="Conversation length" aria-label="Belfius Private · Off-site PM AI Workshop"><svg class="logo" role="img" aria-label="Belfius Private" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 100 40"><path d="M46.01 3.874c.91 0 1.651-.75 1.651-1.673v-.028c0-.922-.74-1.673-1.651-1.673-.91 0-1.652.75-1.652 1.673V2.2c0 .923.741 1.673 1.652 1.673ZM33.763.74H30.93v18.333h2.833V.741ZM47.423 5.514h-2.83v13.561h2.83V5.514ZM37.35 19.073h2.833V7.537h2.673V5.514h-2.673v-.827c0-1.46.355-1.797 1.901-1.797h.772V.738h-1.101c-3.417 0-4.405.863-4.405 3.846v.927H35.46v2.024h1.891v11.538ZM18.564 10.93c.261-2.433 2.042-3.522 3.689-3.522 2.242 0 3.477 1.776 3.538 3.527v.088h-7.239l.01-.095.002.002Zm3.891 8.474c3.525 0 5.445-2.276 6.04-4.27h-2.781c-.534 1.253-1.703 1.913-3.383 1.913s-3.555-1.215-3.767-3.881l-.007-.093H28.68c.127-2.402-.541-4.518-1.887-5.967-1.158-1.244-2.727-1.902-4.541-1.902-3.81 0-6.573 2.938-6.573 6.985 0 4.248 2.785 7.213 6.773 7.213M69.791 17.279c-1.757 0-2.806-.746-3.12-2.221h-2.759c.381 2.604 2.69 4.346 5.778 4.346 2.73 0 5.666-1.363 5.666-4.356 0-2.547-1.908-3.44-4.772-3.998l-1.917-.384c-1.285-.25-1.885-.796-1.885-1.718 0-1.035 1.344-1.592 2.607-1.592 1.685 0 2.708.584 3.04 1.735h2.656c-.633-2.865-3.256-3.887-5.52-3.887-3.1 0-5.436 1.675-5.436 3.896s1.24 3.336 4.018 3.925l2.042.407c1.125.236 2.414.675 2.414 1.974 0 1.136-1.101 1.873-2.807 1.873M7.378 16.64H3.033v-5.862h4.169c2.5 0 3.665.92 3.665 2.893 0 1.973-1.207 2.969-3.489 2.969ZM3.033 3.17H7.1c1.948 0 3.11.958 3.11 2.562 0 1.792-1.075 2.74-3.11 2.74H3.033V3.171Zm8.27 6.239-.144-.067.134-.086c.965-.612 2.002-2.09 2.002-3.884C13.295 2.297 11.11.736 6.8.736H0V19.07h7.253c4.29 0 6.748-1.969 6.748-5.403 0-2.068-.856-3.422-2.698-4.26M52.109 18.218c1.588 1.284 3.712 1.241 3.94 1.189l.02-.005.018.005c.228.052 2.353.095 3.943-1.19 1.148-.929 1.73-2.32 1.73-4.139V5.511h-2.833v7.826c0 2.495-.962 3.76-2.859 3.76-1.896 0-2.858-1.265-2.858-3.76V5.511h-2.833v8.567c0 1.818.581 3.21 1.73 4.14M13.987 27.595c0 3.789-3.01 4.975-7.35 4.975h-1.93v5.162c0 .464.093.698.711.767l1.516.117v.884H0v-.884l1.125-.117c.62-.07.712-.303.712-.767V24.41c0-.465-.091-.744-.712-.813L0 23.505v-.86c2.205 0 4.433-.024 6.64-.024 4.34 0 7.35 1.187 7.35 4.976m-9.282-3.513v7.02h1.746c3.467 0 4.5-1.393 4.5-3.51 0-2.116-1.033-3.51-4.5-3.51H4.708ZM20.924 30.595h-1.678V24.06h1.678c2.917 0 4.272.931 4.272 3.255 0 2.323-1.355 3.276-4.272 3.276m29.823-7.95v.861l1.127.093c.619.069.826.348.666.813l-4.364 11.555-4.365-11.555c-.207-.465.024-.744.645-.813l1.124-.093v-.86H33.005l-.183.86 1.1.093c.622.069.643.348.53.813l-2.802 13.32c-.092.465-.252.699-.873.768l-.082.01c-.34.035-.68.03-1.019-.01-.619-.07-.85-.186-1.287-1.001l-3.536-5.998c2.296-.813 3.331-2.326 3.331-4.185 0-3-1.997-4.697-7.373-4.697-2.113 0-4.157.024-6.27.024v.86l1.124.093c.622.07.713.348.713.813v13.321c0 .465-.091.698-.713.767l-1.124.117v.884h6.64v-.884l-1.22-.117c-.62-.069-.712-.302-.712-.767v-5.674h1.562c.438 0 .85-.024 1.24-.047l3.077 5.302 1.172 2.185h9.693l.184-.884-1.148-.117c-.575-.07-.622-.303-.506-.767l2.802-13.321c.091-.465.252-.744.873-.813l.242-.019c.49-.04.979-.04 1.468-.005.55.07.69.396.873.837l5.856 15.089h1.884l5.856-15.09c.184-.44.323-.767.897-.836l.896-.069v-.86h-5.42l-.003.005ZM60.967 22.643h1.882l5.859 15.089c.183.443.322.743.894.812l.896.07v.884h-6.592v-.884l1.124-.117c.643-.048.873-.303.666-.768l-1.216-3.186h-6.338l-1.193 3.186c-.16.465.044.723.666.768l1.124.117v.884h-5.42v-.884l.92-.07c.55-.069.689-.371.872-.812l5.859-15.09h-.003Zm-2.251 10.416h5.213l-2.618-6.882-2.595 6.882ZM84.658 22.643v5.161h-1.011l-.208-1.534c-.298-2.162-.642-2.233-2.94-2.233h-2.113v13.647c0 .489.115.72.734.791l1.379.117v.908H73.4v-.908l1.4-.117c.619-.069.713-.302.713-.79V24.036H73.4c-2.228 0-2.663.069-2.917 2.233l-.207 1.534h-1.033v-5.161H84.658ZM99.75 22.643v5.161H98.74l-.207-1.534c-.299-2.162-.642-2.186-2.941-2.186h-4.616v5.953h6.82v1.511h-6.82v6.51h4.891c2.273 0 2.619-.023 2.918-2.185l.207-1.534H100V39.5H86.265v-.884l1.124-.117c.621-.069.713-.303.713-.767V24.41c0-.465-.092-.744-.713-.813l-1.124-.093v-.86h13.483l.003-.002Z" fill="currentColor"></path></svg><span>Off-site PM AI Workshop</span></button>
+<h1>AI usage and cost simulator</h1>
+<div class="actions">
+<button id="focus" aria-label="Focus mode" aria-pressed="false" title="Hide navigation" data-icon="focus">Focus mode</button>
+<button id="t-sources" aria-label="Sources" title="Sources" data-icon="sources" aria-controls="sources">Sources</button>
+<button id="theme" aria-label="Dark mode"></button><button id="full" aria-label="Full screen" title="Full screen" data-icon="expand"></button>
+</div></div></div>
+</header>
+<div id="workspace">
+<aside>
+<nav aria-label="Simulator tabs"><div role="tablist" aria-label="Workshop modules" aria-orientation="vertical" id="tabs"></div></nav>
+<button id="context" title="View the conversation simulation">
+<span>Context window <span id="percent"></span></span>
+<div><strong id="ctxNum"></strong> <small>/ 1M tokens</small></div>
+<span id="ctxDots" aria-hidden="true"></span>
+</button>
+</aside>
+<main>
+<!-- TAB 1 -->
+<section id="length" class="band" role="tabpanel"><div class="wrap">
+<h2>How conversation length changes token usage</h2>
+<p class="lead">Here, each message adds a fixed block to the input and every request includes the full history. Real apps may retrieve, summarise or omit earlier content.</p>
+<div class="topSim">
+<div class="plot panel">
+<div class="panelHead"><h3 data-icon="chart">Token usage</h3></div><div class="legend"><span><i style="background:var(--bar)"></i>Tokens read for this message</span><span><i style="background:var(--claret)"></i>Possible quality trend <span class="tag ill">Illustrative</span></span></div>
+<div class="chartArea"><svg class="chart" id="c1" role="img" aria-label="Bar chart of tokens read per message"></svg><div id="tip" hidden></div></div><div class="xTitle">Message number</div></div>
+
+<div class="ctl">
+<label for="s1n">Messages in the conversation <span class="v" id="s1nv"></span><input type="range" id="s1n" min="1" max="60" value="30"></label>
+<label for="s1s">New input per message <small>tokens added to the context</small> <span class="v" id="s1sv"></span><input type="range" id="s1s" min="200" max="3000" step="100" value="1000"></label>
+<label class="tog"><input type="checkbox" id="s1r"> Summarise &amp; restart</label>
+<label for="s1rr">Restart after message <span class="v" id="s1rrv"></span><input type="range" id="s1rr" min="5" max="50" value="20"></label>
+<p class="note" style="margin:0">Restart with a 2,000-token summary <span class="tag ill">Illustrative</span>.</p>
+</div>
+
+</div>
+<div id="dashboard">
+<div class="tile gauge">
+<div class="tileHead"><h3 id="cacheLabel">Cache savings</h3><span>Opus 5.5</span></div>
+<div class="meter">
+<svg viewBox="0 0 270 152" aria-hidden="true" id="meterArt"></svg>
+<div class="readout"><strong id="savedPct"></strong><span>%</span></div>
+</div>
+<div class="gCaption" id="gCaption">Saved on input cost</div>
+</div>
+<div class="tile costs">
+<div class="tileHead"><h3>Input cost</h3><span>USD</span></div>
+<div class="price"><strong id="f1d"></strong><span>With cache</span><small class="sr" id="f1ds"></small></div>
+<div class="compare"><span>Without cache</span><b id="f1c"></b><span class="sr">input cost on Opus 5.5, no cache</span></div>
+<div class="compare"><span id="saveLabel">You save</span><b id="usdSave"></b></div>
+</div>
+<div class="tile volume">
+<div class="tileHead"><h3>Total tokens read</h3><div class="viewSwitch"><button id="per" aria-pressed="true" title="Tokens read at each message">Per message</button><button id="sum" aria-pressed="false" title="Running total of tokens read">Total</button></div></div>
+<div class="totalOutput"><svg id="digits" role="img" aria-label="Total tokens read" preserveAspectRatio="xMinYMid meet"></svg><b id="f1b"></b><span id="f1bs" class="sr"></span></div>
+<div id="dotPlot" tabindex="0" role="slider" aria-label="Explore tokens read by message" aria-valuemin="1" aria-valuenow="30" aria-valuemax="30">
+<svg viewBox="0 0 400 112" preserveAspectRatio="none" aria-hidden="true" id="dotArt"></svg>
+<div id="hover" hidden></div></div>
+<div id="scale" aria-hidden="true"></div>
+</div>
+</div>
+<div class="belowSim">
+<div class="tile detailStats">
+<div class="tileHead"><h3>Conversation breakdown</h3></div>
+<div class="price"><strong id="f1a"></strong><span id="f1as"></span></div>
+<div class="baseline"><span>Read separately</span><b id="solo"></b></div>
+<div class="dotted comparator"><span id="soloDots"></span></div>
+<div class="baseline"><span>In one conversation</span><b id="asChat"></b></div>
+<div class="dotted comparator"><span id="chatDots"></span></div>
+<p class="note" id="multiple"></p>
+</div>
+<div class="tile insight">
+<div class="tileHead"><h3 data-icon="skills">Cache insight</h3><button data-icon="info" id="more" title="Read about prompt caching" aria-label="Read about prompt caching"></button></div>
+<p><strong>Cache reads cost less.</strong> Opus 5.5 charges 5% of the standard input price for an eligible cache hit. The full prefix still counts towards context. The red line shows one possible quality trend. It does not predict accuracy.</p>
+<svg id="pulse" viewBox="0 0 270 77" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+</div>
+</div>
+<p class="note"><span class="tag ill">Illustrative</span> Without a restart, total input = S × N(N+1)/2 for N requests adding S tokens each. This is quadratic growth. The curve is hypothetical. Actual quality depends on the task, model and information placement.</p>
+<div class="vPanel restartCompare">
+<div class="vHead"><h3>What does a restart save?</h3><button class="vLite" id="loadExample">Load 30-message example</button></div>
+<p class="note" id="restartCaption"></p>
+<div id="restartTable"></div>
+<label class="vSwitch">Assume the summary is already cached <input type="checkbox" id="warmSummary"></label>
+<p class="note" id="cacheExplanation"></p>
+</div>
+<h3>What goes into the next request?</h3>
+<div class="vPanel" id="reader">
+<div class="vHead"><div class="seg" id="readSteps" role="group" aria-label="Request number"></div><button id="readPlay" class="vSolid" data-icon="play">Play conversation</button></div>
+<div class="readLayout">
+<div id="transcript"></div>
+<div class="readBill">
+<div class="vHead"><h4>Input this turn</h4><b id="readCount"></b></div>
+<div class="readTrack" id="readTrack"></div><div id="readItems"></div>
+<label class="vSwitch">Reuse cached input <input type="checkbox" id="readCache" checked></label>
+<div class="vHead"><span>Estimated input cost</span><strong id="readCost"></strong></div>
+<p id="readNote" class="note" aria-live="polite"></p>
+</div></div>
+<p class="note"><span class="tag ill">Illustrative</span> Fixed example, independent of the sliders above. The highlight shows the order of the input, not a scan of the model’s attention. A reply joins the next request after it is generated.</p>
+</div>
+<h3 id="aboutCache" tabindex="-1" style="margin-top:30px">How the prompt cache works</h3>
+<div class="cards">
+<div class="card"><p><strong>Eligibility.</strong> This example assumes a matching prefix of at least 512 tokens on the Claude API for Opus 5.5. Input, five-minute writes and reads cost $4, $5 and $0.20 per million tokens respectively. <span class="tag src">Sourced</span></p></div>
+<div class="card"><p><strong>It expires.</strong> 5 minutes of inactivity by default on the API, refreshed at each use; a 1-hour option exists. Claude Code on a subscription asks for the 1-hour cache. <span class="tag src">Sourced</span></p></div>
+<div class="card c2"><p><strong>What breaks it.</strong> Switching model, changing the tools (for example connecting an MCP server, when tools are loaded upfront). Changing effort breaks it on most models, but not on Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.1+ in Claude Code. <span class="tag src">Sourced</span></p></div>
+<div class="card"><p><strong>Quality is not affected.</strong> A cache miss changes billing and latency. It does not, by itself, lower answer quality. In Claude Code, <code>/usage</code> shows whether the cache is warm right now. <span class="tag src">Sourced</span></p></div>
+</div>
+
+<h3 style="margin-top:30px">Lost in the middle</h3>
+<div class="grid recall">
+<svg id="u1" role="img" aria-label="U-shaped curve: information at the start and end is recalled best"></svg>
+<div><div class="takeaway">Place key facts at the start. Repeat the main request at the end.</div><p>When a key fact sits in the middle of a long text, models find it less often than at the start or the end. This pattern varies by model and task. Check whether the answer actually uses the key evidence.</p>
+<p class="note">Shape after Liu et al., "Lost in the Middle" (2023). <span class="tag ill">Illustrative</span> values, not the paper's exact numbers.</p></div>
+</div>
+</div></section>
+
+<!-- TAB 2 -->
+<section id="language" class="band" role="tabpanel" hidden><div class="wrap">
+<h2>Language and file type change the bill</h2>
+<p class="lead">Models split text into tokens. The same idea can take different numbers of tokens depending on the language, wording and tokenizer.</p>
+
+<div class="panel tokenizer"><h3>Try it: type anything</h3>
+<div class="tkin"><label for="tk" class="sr">Text to split into tokens</label><textarea id="tk" rows="2">Write a short blog post about private equity in Belgium for 2027.</textarea></div>
+<div class="tok big" id="tkout" aria-live="polite"></div>
+<div class="figs">
+<div class="fig"><b id="tk1"></b><small>tokens, about <span class="tag src">Sourced average</span></small></div>
+<div class="fig"><b id="tk2"></b><small>characters</small></div>
+<div class="fig"><b id="tk3"></b><small>words</small></div>
+<div class="fig"><b id="tk4"></b><small>of Claude's 1M-token context window <span class="tag src">Sourced</span></small></div>
+</div></div>
+<div class="cards">
+<div class="card"><p><strong>Common words</strong> are usually one token: "the", "le", "het".</p></div>
+<div class="card"><p><strong>Rare or long words</strong> are cut into several pieces: "tokenisation", "bijgevoegde".</p></div>
+<div class="card"><p><strong>The space before a word</strong> is usually part of its token.</p></div>
+<div class="card c2"><p><strong>Numbers and punctuation</strong> often get tokens of their own.</p></div>
+</div>
+<p class="note"><span class="tag ill">Illustrative</span> The coloured split imitates how a tokenizer works; Claude's real tokenizer can't run in this page. <span class="tag src">Sourced</span> The count uses Anthropic's average for current models: 1M tokens ≈ 2.5M characters, so about 2.5 characters per token.</p>
+
+<h3 style="margin-top:30px">Same sentence, three languages</h3>
+<div id="langs"></div>
+<p class="note"><span class="tag est">Estimate</span> Token splits and counts above are approximations, to be replaced by counts measured with Anthropic's token-counting tool. <span class="tag src">Sourced</span> Since Claude Opus 4.7, a newer tokenizer produces about 30% more tokens for the same text than older models.</p>
+
+<h3 style="margin-top:30px" id="reportTitle">Same report, four formats</h3>
+<div class="grid">
+<div><div class="rows" id="files"></div>
+<p class="note"><span class="tag src">Sourced</span> A PDF page is read as its text (typically 1,500–3,000 tokens) <em>plus</em> an image of the page (up to 1,568 tokens). Image tokens = ⌈width/28⌉ × ⌈height/28⌉, capped at 4,784 on current models (long edge max 2,576 px). <span class="tag est">Not confirmed</span> Anthropic's docs do not say how Word files are processed; we assume they are converted to text.</p></div>
+<div class="ctl">
+<label for="s2p">Pages in the report <span class="v" id="s2pv"></span><input type="range" id="s2p" min="1" max="60" value="10"></label>
+<label for="s2d">Text per page, tokens <span class="v" id="s2dv"></span><input type="range" id="s2d" min="500" max="3000" step="100" value="2000"></label>
+<p class="note" style="margin:0">Tip: convert a PDF or Word file to .md in a separate chat, then check that tables and charts survived.</p>
+</div>
+</div>
+
+<h3 style="margin-top:30px">What does one image cost?</h3>
+<div class="grid">
+<div>
+<div class="seg" id="imgp"></div>
+<div class="figs"><div class="fig"><b id="f2a"></b><small id="f2as"></small></div><div class="fig"><b id="f2b"></b><small>tokens for this image <span class="tag src">Sourced formula</span></small></div></div>
+</div>
+<div class="ctl">
+<label for="s2w">Width, px <span class="v" id="s2wv"></span><input type="range" id="s2w" min="100" max="6000" step="10" value="1920"></label>
+<label for="s2h">Height, px <span class="v" id="s2hv"></span><input type="range" id="s2h" min="100" max="6000" step="10" value="1080"></label>
+</div>
+</div>
+</div></section>
+
+<!-- TAB 3 -->
+<section id="messages" class="band" role="tabpanel" hidden><div class="wrap">
+<h2>Five questions: one message or five?</h2>
+<p class="lead">Group independent questions when the same context applies. Here each additional turn includes the previous turns.</p>
+<p style="margin-top:16px"><button class="btn" data-icon="play" id="play3">Play</button> <span class="note" id="r3" aria-live="polite"></span></p><div class="lanes">
+<div><h3>5 separate messages</h3><div class="pile" id="lA"></div><div class="fig"><b id="f3a">0</b><small>cumulative tokens in completed turns</small></div></div>
+<div><h3>1 grouped message</h3><div class="pile" id="lB"></div><div class="fig"><b id="f3b">0</b><small>cumulative tokens in completed turns</small></div></div>
+</div>
+
+<p class="note"><span class="tag ill">Illustrative</span> Each question uses 150 tokens and each answer uses 400. We sum the size of the conversation after each answer. This is a context comparison, not an API invoice.</p>
+
+<h3 style="margin-top:30px">When step by step is the right choice</h3>
+<div class="cards">
+<div class="card"><p><strong>Group</strong> when the requests don't depend on each other: "Translate this email, list the three action points, and suggest a subject line."</p></div>
+<div class="card c2"><p><strong>Go step by step</strong> when each step needs the previous result: "Draft an outline" → you check it → "Now write section 2 from this outline."</p></div>
+<div class="card"><p><strong>Same idea inside Claude.</strong> Skills load progressively: first a short description, the full instructions only when needed (see tab 6).</p></div>
+</div>
+</div></section>
+
+<!-- TAB 4 -->
+<section id="models" class="band" role="tabpanel" hidden><div class="wrap">
+<h2>Model and effort drive the cost</h2>
+<p class="lead">Here we keep the visible answer length fixed. Change the model or the effort to see what happens to the estimated API cost.</p>
+<div class="compareNav"><div class="seg" id="providers" role="group" aria-label="Choose model families"></div><span class="note">Standard API rates · USD</span></div>
+<div class="grid spend">
+<div><h3>Estimated monthly cost</h3><div class="rows" id="mrows"></div>
+<p class="note"><span class="tag ill">Illustrative</span> Each question uses 2,000 input tokens and 600 visible answer tokens. Each effort setting adds the same assumed reasoning budget across models. Real token counts and available effort settings vary.</p></div>
+<div class="ctl">
+<div><strong>Effort level</strong><div class="seg" id="eff" style="margin-top:10px"></div></div>
+<label for="s4q">Questions per month <span class="v" id="s4qv"></span><input type="range" id="s4q" min="10" max="2000" step="10" value="500"></label>
+<p class="billing"><strong>Using a subscription?</strong> The chart prices tokens through the API. ChatGPT and Claude subscriptions have their own fees and usage limits.</p>
+</div></div>
+<div id="chatGuide"><h3>What you see in ChatGPT</h3>
+<p>GPT-6.2 in Chat uses Sol. Free and Go start with Luna. In Work or Codex, look for GPT-6.3 Astra. Available choices depend on your plan and workspace.</p>
+<p>Instant, Medium, High and Extra High change how long ChatGPT can think. The effort buttons above use the same illustrative reasoning budget for every model.</p></div>
+<h3>API prices per million tokens</h3>
+<div class="scroll"><table id="ptab"><thead><tr><th>Model</th><th>Input</th><th>Output</th><th>Default effort</th></tr></thead><tbody></tbody></table></div>
+<p class="note"><span class="tag src">Sourced</span> Standard rates for short prompts, without caching. Reasoning tokens count towards output. Haiku 5.5 costs $0.50 input and $2.50 output above 100,000 input tokens. A dash means the cited model page gives no default. Prices checked 13 December 2026.</p>
+<h3 id="guideHeading">Which model for which task</h3>
+<div id="mgrid"></div>
+<p class="note">Read from complex reasoning down to routine tasks. Each row suggests a starting point for each provider. Test both on the same task before drawing conclusions about performance.</p>
+</div></section>
+
+<!-- TAB 5 -->
+<section id="projects" class="band" role="tabpanel" hidden><div class="wrap">
+<h2>Projects: set the context once</h2>
+<p class="lead">Without a project, Claude only sees what you attach in that chat. It does not search through all your files.</p>
+<div class="seg" id="pmode" style="margin-bottom:12px"></div>
+<svg class="diagram" id="pd" role="img" aria-label="Diagram of chats and files with and without a project"></svg>
+<div class="cards">
+<div class="card"><p><strong>Upload once.</strong> Files and instructions in a project are available to every chat in it. <span class="tag src">Sourced</span></p></div>
+<div class="card"><p><strong>Same context everywhere.</strong> Every chat starts from the same instructions and reference files, so answers are more consistent.</p></div>
+<div class="card"><p><strong>Large knowledge.</strong> On paid plans, when project files approach the context limit, Claude switches to retrieval (RAG): it reads only relevant passages, for up to 10× more capacity. <span class="tag src">Sourced</span></p></div>
+<div class="card c2"><p><strong>Chats stay separate.</strong> Chats share the project's files and instructions, not each other's conversations. On paid plans you can ask Claude to search past chats of the same project. <span class="tag src">Sourced</span></p></div>
+</div>
+<h3 style="margin-top:30px">Before / after: what you stop repeating</h3>
+<div class="grid">
+<div>
+<div class="figs" id="pfigs"></div>
+<div class="rows" id="prow"></div>
+<p class="note"><span class="tag ill">Illustrative</span> A 300-token "who I am and how I work" paragraph you would otherwise retype, and memory assumed to add about 500 tokens of saved context to each chat. In a project each chat still reads the files it needs, so the main saving is your time and consistency; the token saving comes from retrieval (RAG) when the knowledge is large.</p>
+</div>
+<div class="ctl">
+<label for="s5n">Chats on this topic <span class="v" id="s5nv"></span><input type="range" id="s5n" min="1" max="30" value="8"></label>
+<label class="tog"><input type="checkbox" id="s5p" checked> Use a project</label>
+<label class="tog"><input type="checkbox" id="s5m" checked> Memory / custom instructions on</label>
+</div>
+</div>
+<p class="note">Memory setting: Claude can carry context from past chats into new ones <span class="tag src">Sourced</span>.</p>
+</div></section>
+
+<!-- TAB 6 -->
+<section id="skills" class="band" role="tabpanel" hidden><div class="wrap">
+<h2>Skills: a method on the shelf, opened when needed</h2>
+<p class="lead">A skill is a reusable set of instructions. Claude keeps only its short description in mind and opens the full instructions when your request matches.</p>
+<div class="grid">
+<div><div class="rows" id="krows"></div>
+<p class="note"><span class="tag src">Sourced</span> About 100 tokens per skill are always loaded (name and description); the full instructions (under 5,000 tokens) load only when triggered. <span class="tag ill">Illustrative</span> instruction size and usage.</p></div>
+<div class="ctl">
+<label for="s6n">Skills installed <span class="v" id="s6nv"></span><input type="range" id="s6n" min="1" max="30" value="10"></label>
+<label for="s6i">Size of your instructions, tokens <span class="v" id="s6iv"></span><input type="range" id="s6i" min="500" max="5000" step="100" value="3000"></label>
+<label for="s6c">Chats per month <span class="v" id="s6cv"></span><input type="range" id="s6c" min="5" max="200" step="5" value="60"></label>
+<label for="s6u">Share of chats that need this method <span class="v" id="s6uv"></span><input type="range" id="s6u" min="5" max="100" step="5" value="30"></label>
+</div>
+</div>
+<h3>The improvement loop</h3>
+<div class="cyclePanel">
+<div class="wheel">
+<svg viewBox="0 0 400 400" aria-hidden="true">
+<defs><marker id="cycleHead" orient="auto" markerWidth="7" markerHeight="7" refX="5" refY="3" viewBox="0 0 6 6"><path d="M1 1 5 3 1 5" fill="none" stroke="var(--brand)" stroke-linejoin="round" stroke-linecap="round"/></marker></defs>
+<circle cx="200" cy="200" r="127" fill="none" stroke="var(--dot)" stroke-width="1.8" stroke-dasharray="1 6" stroke-linecap="round"/>
+<g fill="none" stroke="var(--brand)" stroke-width="2.6" stroke-linecap="round" marker-end="url(#cycleHead)">
+<path d="M246 59A148 148 0 0 1 341 154"/>
+<path d="M341 246A148 148 0 0 1 246 341"/>
+<path d="M154 341A148 148 0 0 1 59 246"/>
+<path d="M59 154A148 148 0 0 1 154 59"/>
+</g></svg>
+<div id="loop" role="group" aria-label="Select an improvement step"></div>
+<button id="play6" aria-pressed="false" aria-label="Run the loop"><span data-icon="play"></span><span id="cycleAction">Run the loop</span></button>
+</div>
+<div class="cycleCopy" aria-live="polite">
+<span class="micro" id="phase"></span>
+<h4 id="stepName"></h4><p id="stepCopy"></p>
+<div class="sample"><span>Private markets outlook</span><p id="stepExample"></p></div>
+</div>
+</div>
+
+<h3>One skill, two agents</h3>
+<div class="story" id="flow">
+<div class="flowGrid">
+<div class="method">
+<div class="storyHeading"><i data-icon="sources"></i><div><h4>Skill</h4><p>The reusable method</p></div></div>
+<div class="template">
+<strong>Report review</strong>
+<div><span data-icon="check"></span>Extract the main trend</div>
+<div><span data-icon="check"></span>Check the time period</div>
+<div><span data-icon="check"></span>Cite the source page</div>
+</div>
+</div>
+<svg class="fork" viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 100H31Q51 100 51 80V65Q51 45 71 45H99M31 100Q51 100 51 120V135Q51 155 71 155H99"/>
+<circle cx="51" cy="100" r="5"/></svg>
+<div class="workers">
+<div class="storyHeading"><i data-icon="people"></i><div><h4>Agents</h4><p>Two parallel reviews</p></div></div>
+<div class="parallel">
+<div><i data-icon="worker"></i><span><b>Agent A</b>Reads McKinsey</span><span class="reportIcon" data-icon="language"></span></div>
+<div><i data-icon="worker"></i><span><b>Agent B</b>Reads Bain</span><span class="reportIcon" data-icon="language"></span></div>
+</div>
+</div>
+<svg class="fork join" viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 45H30Q50 45 50 65V80Q50 100 70 100H100M0 155H30Q50 155 50 135V120Q50 100 70 100"/>
+<circle cx="50" cy="100" r="5"/></svg>
+<div class="outcome">
+<div class="storyHeading"><i data-icon="grid"></i><div><h4>Output</h4><p>One comparison</p></div></div>
+<div class="mockGrid" aria-label="Both reports use the same fields">
+<b>Field</b><b>McKinsey</b><b>Bain</b>
+<span>Trend</span><span data-icon="check"></span><span data-icon="check"></span>
+<span>Period</span><span data-icon="check"></span><span data-icon="check"></span>
+<span>Page</span><span data-icon="check"></span><span data-icon="check"></span>
+</div>
+</div>
+</div>
+<div class="storyFoot"><p id="runStatus" aria-live="polite">Both agents use the same skill, so you can compare their findings side by side.</p><button id="demo" data-icon="play" aria-controls="flow">Run example</button></div>
+</div>
+
+<h3>Writing a good skill</h3>
+<div id="rules"></div>
+<div class="rows" id="vrows" style="margin-top:18px"></div>
+<p class="note"><span class="tag ill">Illustrative</span> sizes of a verbose and an optimised skill. <span class="tag src">Sourced</span> Only the description (about 100 tokens) is always loaded; the body loads when the skill is triggered, so a short body is cheaper every time it runs, and a precise description avoids loading it by mistake.</p>
+</div></section>
+<section id="challenge" class="band" role="tabpanel" hidden><div class="wrap">
+<div class="vHead"><h2>Live challenge</h2><button class="vLite" id="quizReset" data-icon="reset">Start over</button></div>
+<p class="lead">Ask for a show of hands. Choose the room’s answer, then reveal the calculation.</p>
+<div class="vPanel quizBox">
+<div class="vHead"><span class="vKicker" id="quizPos"></span><div id="quizNav" role="group" aria-label="Select a question"></div></div>
+<h3 id="quizQuestion"></h3><div id="quizChoices" role="group" aria-labelledby="quizQuestion"></div>
+<div class="vHead quizFoot"><span id="quizVote" aria-live="polite"></span><button class="vSolid" id="reveal">Reveal answer</button></div>
+<div id="quizAnswer" hidden aria-live="polite">
+<div class="quizData"><div><b id="quizResult"></b><p id="quizWhy"></p></div><div id="quizArt" aria-hidden="true"></div></div>
+<div class="vHead"><button id="quizOpen" class="vLite">Open simulation</button><button id="quizNext" class="vSolid">Next question</button></div>
+</div></div>
+<p class="note">These are fixed workshop examples. Opening a simulation loads the settings used for that question. No votes are sent or stored.</p>
+</div></section>
+
+<section id="picker" class="band" role="tabpanel" hidden><div class="wrap">
+<h2>Which model should I use?</h2>
+<p class="lead">Choose a task and the kind of review it needs. Try the suggested model on one real example before scaling up.</p>
+<div class="pickLayout">
+<div class="vPanel">
+<div class="vHead"><h3>What are you working on?</h3><button class="reset" id="pickReset" data-icon="reset">Reset</button></div>
+<div id="taskSet" role="group" aria-label="Task"></div>
+<h3>What matters most?</h3><div class="seg" id="goalSet" role="group" aria-label="Review priority"></div>
+<p class="note" id="goalMeaning"></p>
+</div>
+<div class="vPanel pickResult">
+<div class="seg" id="familySet" role="group" aria-label="Provider"></div>
+<div aria-live="polite"><span class="vKicker">Suggested starting point</span>
+<div class="pickModel"><b id="pickName"></b><span id="pickEffort"></span></div>
+<p id="pickReason"></p><div class="vInset"><b>Check before you use it</b><p id="pickCheck"></p></div></div>
+<button class="vSolid" id="pickLink">Compare costs</button>
+<p class="note">Loads the selected model family and effort in Models &amp; effort. App availability varies. A person should review the final output.</p>
+</div></div>
+</div></section>
+
+<section id="compare" class="band" role="tabpanel" hidden><div class="wrap">
+<div class="vHead"><h2>Before vs. optimised</h2><button class="vLite" id="compareReset" data-icon="reset">Reset</button></div>
+<p class="lead">Stress test a high-cost workflow. Prepare a product committee brief from a ten-page report. Keep all 30 questions and their visible answers. Change one decision at a time.</p>
+<div class="metricStrip" aria-live="polite">
+<div><span id="tokenLabel">Tokens saved per brief</span><strong id="diffTokens"></strong><small id="pctTokens"></small></div>
+<div><span id="reductionLabel">Cost reduction</span><strong id="pctCost"></strong><small id="unitSaving"></small></div>
+<div><span id="monthLabel">Estimated monthly savings</span><strong id="monthSaving"></strong><small id="monthCaption"></small></div>
+</div>
+<div class="caseLayout"><div class="vPanel caseOptions">
+<div class="vHead"><h3>Workflow choices</h3><button id="allChanges" class="vLite">Match baseline</button></div>
+<div class="vRow vCols"><span>Change</span><b>Before</b><b>Optimised</b></div>
+<div id="levers"></div>
+<p class="note">Select a row to apply or undo that change. Group only independent questions. Check that the summary and the text conversion preserve important evidence.</p>
+</div>
+<div class="vPanel compareTotals"><h3>Estimated API cost per brief</h3>
+<div id="caseBars"></div>
+<label for="briefCount">Briefs per month <b id="briefNum"></b><input type="range" id="briefCount" min="1" max="100" step="1" value="20"></label>
+<label class="vSwitch">Apply prompt caching to both <input type="checkbox" id="caseCache"></label>
+<p class="note" id="caseAdvice"></p></div></div>
+<div class="vPanel ledger"><h3>Where the difference comes from</h3>
+<div id="breakdown"></div>
+<details><summary>Assumptions and calculation</summary>
+<p>One brief contains 30 questions of 150 input tokens and 400 visible answer tokens each. A report adds 20,000 text tokens per thread. PDF adds 15,680 image tokens, using the upper bound of 1,568 per page. Markdown keeps the text only. Conversion time and cost are excluded.</p>
+<p>The baseline pastes 600 method tokens per request. A skill adds a 100-token description and a 600-token method once per thread. Grouping sends five questions per request. Each call includes the full conversation so far, excluding earlier hidden reasoning. New visible answers join the next input.</p>
+<p>Restarting after question 20 adds a summary call with the existing history and a 50-token instruction. Its 2,000-token output starts a fresh thread with the report. That prefix is written again. This example includes summary generation, unlike the input-only conversation chart.</p>
+<p>Each call, including summarisation, uses an illustrative 16,000 reasoning tokens at max or 1,500 at medium. Grouped calls share that budget. Actual usage can differ. The API charges visible output and reasoning at the output rate.</p>
+<p>With caching on, the previous request’s unchanged input is reused within five minutes. New input is written, including the previous answer. Both sides use their own model’s rates. Fable 5.2 uses $8 / $10 / $0.20 / $40 and Sonnet 5.5 uses $2 / $2.50 / $0.10 / $10 per million tokens for input, writes, reads and output respectively.</p>
+</details><p class="note"><span class="tag ill">Illustrative</span> These are API estimates. A lower price does not establish equal quality or change a subscription fee. Compare answers against the same source pages.</p></div>
+</div></section>
+
+<section id="golden" class="band" role="tabpanel" hidden><div class="wrap">
+<div class="vHead"><h2>Seven golden rules</h2><a id="downloadRules" class="vSolid" data-icon="download" href="data:application/pdf;base64,JVBERi0xLjQKJcK1wrYKJSBXcml0dGVuIGJ5IE11UERGIDEuMjkuMAoKMSAwIG9iago8PC9GMSAyIDAgUi9GMiAzIDAgUj4+CmVuZG9iagoKMiAwIG9iago8PC9UeXBlL0ZvbnQvU3VidHlwZS9UeXBlMS9CYXNlRm9udC9IZWx2ZXRpY2EvRW5jb2RpbmcvV2luQW5zaUVuY29kaW5nL05hbWUvRjE+PgplbmRvYmoKCjMgMCBvYmoKPDwvVHlwZS9Gb250L1N1YnR5cGUvVHlwZTEvQmFzZUZvbnQvSGVsdmV0aWNhLUJvbGQvRW5jb2RpbmcvV2luQW5zaUVuY29kaW5nL05hbWUvRjI+PgplbmRvYmoKCjQgMCBvYmoKPDwvVHlwZS9QYWdlL0NvbnRlbnRzWzkgMCBSIDggMCBSIDEwIDAgUiAxMyAwIFJdL01lZGlhQm94WzAgMCA1OTUuMjc1NiA4NDEuODg5OF0vUGFyZW50IDcgMCBSL1Jlc291cmNlczw8L0ZvbnQgMSAwIFIvUHJvY1NldFsvUERGL1RleHQvSW1hZ2VCL0ltYWdlQy9JbWFnZUldL1hPYmplY3Q8PC9mekZybTAgMTIgMCBSPj4+Pi9Sb3RhdGUgMC9UcmFuczw8Pj4+PgplbmRvYmoKCjUgMCBvYmoKPDwvVHlwZS9DYXRhbG9nL1BhZ2VNb2RlL1VzZU5vbmUvUGFnZXMgNyAwIFI+PgplbmRvYmoKCjYgMCBvYmoKPDwvQXV0aG9yKE9mZi1zaXRlIFBNIEFJIFdvcmtzaG9wKS9DcmVhdGlvbkRhdGUoRDoyMDI2MTIxMzE1MzMxNiswMScwMCcpL0NyZWF0b3IoYW5vbnltb3VzKS9LZXl3b3JkcygpL01vZERhdGUoRDoyMDI2MTIxMzE1MzMxNiswMScwMCcpL1Byb2R1Y2VyKFJlcG9ydExhYiBQREYgTGlicmFyeSAtIFwob3BlbnNvdXJjZVwpKS9TdWJqZWN0KHVuc3BlY2lmaWVkKS9UaXRsZShPZmYtc2l0ZSBQTSBBSSBXb3Jrc2hvcCB8IFNldmVuIGdvbGRlbiBydWxlcykvVHJhcHBlZC9GYWxzZT4+CmVuZG9iagoKNyAwIG9iago8PC9UeXBlL1BhZ2VzL0NvdW50IDEvS2lkc1s0IDAgUl0+PgplbmRvYmoKCjggMCBvYmoKPDwvRmlsdGVyWy9BU0NJSTg1RGVjb2RlL0ZsYXRlRGVjb2RlXS9MZW5ndGggMjEwOT4+CnN0cmVhbQpHYXRuKGhpak5mJkJFXSw9NnNGZDhMVGFgJSQxNTdiWT9mKmdATV91JEM1T0woZ0lXX2dqZTRIME9jYmMzLVViNjZxQEY2UStTNCtsP2BxS3I1XGE4cSU7UUAjKEhCNSFUVUU7IURCLWkyU1spS2MsdSlnQClAdUo4PWRlcjMvXnE6K0xLP00lJT1tLEtVbGFnNkdiZEFVR1U0bmZHcmtKNUJhWHRELiptJHEmUz5LXyo8KTZmSDA+LGNgbTNMUm9lKklsamBPJVM3JCx0WDxBM10tNWVfKUI/QCFYNyY9UlZOUm4pVlw5bjVuNSFAXExwZGNyKGtyT3E4NkJgbjVRTE5NKDxNVW0mWFhYa2hlazVZYioncV51X0FDOXEkMjkoQV9YRWdeX2ddOjg/XnE7RjduPCRtRz5sPmwwIjlJaT8iciQ5KlBvRV9yL1JeKF1rKCFkUDAyQG9kYEdIbVlrPWNqPidOKXFgZGc0PkIuL2U8VlotIUZUV0BlLjFzcTplVkdvSi5aN3RGTC9CWGJcUSU2LD5uTidDN19wbytHVHQhJ1hZXT8/R11sS3JvJ1c1cTMlT3EtbSlQcUg5KyU9VGdrOj4uV2BwWy5jTW1AS2xWRTwqSWNTJT9uMTQ4PDAmJiEiS2ApNE4wNHE+LWIlNVtmbTBtcjIyLCgvVSNCPy5rL0tAPXBycTxHMzxdYUQjLnFkaitLNmpbIy1xZT1edU1aMk1XV1BCZ0NSSUA3cS9GNDsoKmFIb2c1Il9ubyshRWw0QzRBKkU9aykxQU9oKXVMU1NddUxnW0I6NjQ5TD1Nai9xYGI/LCQjLj5FXWs/Oy5DR1lOK2NNVTksUUZRRGVFOD5MKkxxbTBfcUpuXCpdMkdOUk44NF09S14pSGNzTSs8WjpxTVc6bydyZFlyJFFvXyk9TUEzKjQwTjRmPz9SOEIsWTEuKkshLkpJako4UDRsJzwicFhYL2w3X3MmWiwhYDskc3VLVihndHJWYWNvJiU/SFs6J1cmWE4wTG1tbSxhM3BaJER1WSphSG86ZC5QZ1VuVlhANCsoYSNWLGBlViFhbE8kaF1VVVtEK0t1Nmg5IksmWWEvLyQ+JGdZYikhQzwrSjRkKCpyTjwjOmhlSlNNZyNoYjdwXS8xUSVWaEFjQmlNO1g8Wz4oW2dKLVkmW3VrMScpcEptUilINilZXHUrLSU7SWtkSVRXaWFaUEtmVU1cb1lPRTphXmZSNlk/XHQ2QSdvJXMiM1VpPDguOjVZPXErQidDXjYzPG4ubS8wbTY+dHA4JSxwY285YENJTlEpbEVBSzRBPSIyPWQkMkwldShRaCUpISRqPTxnRGJiJ2tUcT0kPCIkUzgvcSI0KStGNiI3OkdgYjIiTzxZKCFTTl5sO1w3WjlmNChmalM7TScwPCwyb1dNMEY5cz5OI0kqYUdndDNDS1JKcidZKzIzPjZmIV9TMUcmaXJDKDNXZ25VbE9Yai1FODRcQGY7L0owczwqRCpHTXRxUTEtZTJASSw6Lk0zSlchZE1Zbmo4QGImaDsnTUpAJ2kwWEMwOFguay1vTjYrYyYjbl9XMGUsMjtrY1pMTSZJP1FqcDRgMidlVnBTMF5YPjhBNVQpXD1uMjVjZkU1ZzIjNWElbDtYQE0oOXQ+KGJNTmVbW18uXz5LPSRuZj0mc1pycCxBT2YsTWQ7Sj5BJWlNbjxsN1xBW1dgMkBcaXVdQmhKUjlKSTY8ZVddUmtpYz81JyxOZHBZR3FUIShyUT1xZlVwUWBfUCE6OkR1KU91WkhMbHBYVWUnO2piTDtfX10xKmdwSyUuRFtIM0ptVTJYYDVuL1NQVVJiZjlTRlkhND9iTUhwazEoU0A0SyEhLk9Jai45L0ZPWGpOQWo7JnRJMG49NjRaW15vVXNmM3U/bT8qPkI5SkRYXWhnP2pXLk5YXipuZWoiI2drPkJgZVpxTUhySFBoIUxpPnM/J0k7YnU8UEgsaiNOXTMvVTMuJiM7aE45My1RQSdxYVFxZGszOzwmO0NtS0xgaGRhU1NsY3FVQmVmZ0dzbDtkXVR0RVhhJ0BkSDNNJlBZTV4pLUskWClzOkBubFdsNG5dQD03RCZRXyhZSGc6QG5sV2Q0PXVzWU1fZ1BpJ2FkLCc+OHVub0VwJkA9KWFtOG4+NWRiOkEidCUsW1BrbTx1P2tZL1ZZb1pASyRvIjZHNSshZi8ybkRJXUFtWEwjXEZKKEFIQ05xdGZAV1s0VStnUkRyNyQ0XzcoNEBcV0BzZ2xkJDdfZUgvJ1FBTS9UbTFzazYzRk0oWlsmNjlSKnU5JGckNV5URzBePS48KFZRPCckWyt0TEAoLk8jQ25iMT1cVDVOQkVrdDYsSmtfSTsyR2wqWlYvakQuRWtzKkYiZS4iWU4kb0wkLWw2XW8+ZDAnKl8oTHJbN1srOmhadVghXUVqOHBgLlJvXF06IlFsbiRTTmtbNSokUGlbPlNYJF0rWEc3LWw0S0ApOl48JlIlOUVhTCw9YTBAOTRYVT5ubUM7ZF4lWCRSRD91WF1mTHJsU043O1w7LVZARD5yaFFoSTVYPDs2JjZzIlFcKls8bG8sWTNIclxsPWJbQUxIazUxV2ZcZnQqLS5URz5dLzU8WzpUbGhMTilNYFpUTk01V2BHVGAsRl1ETm8iYjVxYVlscXRQaWg7WzpeJFhDP2BpaS42QChYSUdRZGlXU1ZNTmwmOl0zQyZzZUNKY3FUOElrY2wzUkFJOXNLJmJfZkZYQyglQnE6U2ttVS1mXi0iLUVANXNMcUNCQUg1UDNEcj9Ofj4KZW5kc3RyZWFtCmVuZG9iagoKOSAwIG9iago8PC9MZW5ndGggMTAvRmlsdGVyL0ZsYXRlRGVjb2RlPj4Kc3RyZWFtCnicK+QCAADuAHwKZW5kc3RyZWFtCmVuZG9iagoKMTAgMCBvYmoKPDwvTGVuZ3RoIDExL0ZpbHRlci9GbGF0ZURlY29kZT4+CnN0cmVhbQp4nOMK5AIAAM0AZgplbmRzdHJlYW0KZW5kb2JqCgoxMSAwIG9iago8PC9UeXBlL1hPYmplY3QvU3VidHlwZS9Gb3JtL0JCb3hbMCAwIDEwMCA0MF0vTWF0cml4WzEgMCAwIDEgMCAwXS9SZXNvdXJjZXM8PD4+L0xlbmd0aCAyNjc3L0ZpbHRlci9GbGF0ZURlY29kZT4+CnN0cmVhbQp42nVZS7Ykqw3cSm3AefgIAcvwGvIc+w6qB/b+B46QBElVX/cbvFI0CKFPIGX/55VfCf/9g/+T9Lr/ALjyGKW2+vz4779folfKr3qNLq8/lGYJSfqlyr/KZQvlKimnlOrrfqDc6+u9xHyVxhXFdaU55+tqiX9yHLZF6GjXIYtctXXuoJZvzA+6P5DCg7dMU6uf3a5kwOh1GRPXdPl+/bxqvbrCG3bzmq7pv9/xO88r2c1i3beMtRnSD28upb7a1bL5UK42cYoE8j4Q09HcW0Jb9Tdo7YOJHXdbJ0N1QugOS0LuV6udYrlG029xW+GLv0S5dPRHrFcpCl8OAq0O+HiMyT9Ul4YcwL1OeKB96NWxF1K+ehPLAQfquGrtG4j7Xcrg2G+4CofcIdFYOrm2S/RL4jXpN1tpefY3sj3188rjaooIWGz/UBzFLBuXzP4qCUY01yIJ90ZytfLI96sIFsqxol29mKsmXCcmTz+VZ4i76EDzlQptoSUt/wVpXntLD2ceNpeAfmiZNEsKScw3nAAbQiz9go6OQvAKGcvmjEqr9bEp10/0TTT7wVmviqTAhRP8DW1J1LQVBO8EbnNbOyGY3LtS8ag5ALsDilMbvXW7AzqhRA8yL2Cojm9kpM5axfW1J6LAYPeL28VkhXMr1+DGKbTjHorwJ6b6oFOH3USV6xoIrBpk8X1ks0qkfCzCLRTRQ3LiYMmfUC7k0dj7oHpJXZ4QFQ9MDvcJjnyA+6UTFzD3IV6IpY4rVVmygkFHo8pWLRUBaM88LTUeq/WauSz5/VK5CpnLqHhtSGUlB07TuYT71WEP7ps21BvqRml4Ei+oAKBfulu8oELWtjUVbhumhXU8Xj1ZCTO3JXgC11LtFkhtnm2KGh0r4yW3sLaPgnIaOg95XHOdHkjntW0F4lJIBbW5hgmt85FhL8wAqW8El04od2ioM2QpE2cmr1K7YYLXN/J+dVS+F6yCHl1NBn3MnSmDJzdtB2DGisJL/VwmMHjSW4q3iNkzD4xnTs+oB4Qja7H0V/ieAYTJta3rixdSCb7p5PFJSGr2SoKtNVsFIgiEcGdNKBtkM05J+oWBXVctHSiS0CsA6loqKbLWCsDSWM3Yjd30ebeNag8sMruG9F5SAlmYiXBQeUSoe0T8b6D+eSASbH4A1erhPiFUohijIdk1RUmquDXJHmGTrQMwK8BMHQaCQvwnz08yXIDmgi4EwYjNJoNAK0un+dlA8PagTcJLgBcIhd+dkvhHQ77jOJfex+HeRjDOIC2WIqkAIqoCYhWuhsjSnmAtpUj6GtAVl4Unymw80wpMF4CM6TmqMCDsRAFQfeYjrMxE/3GjWbQfb/ywp9ND0+qWsK1J2U8rEyg5D/DRobMfwPKN5z4QdvvfZHFuoPOk+d39ieP9uauBXpOxaMkD/mhQN3s0UY0sDXqH48ld8FNT0o0zmW2HvMiO/qOMNy3+3uSaW6gzBaT/tPV7uaeL2U+MZlCvwm9MSrhlGCkB6OprYNDULwx374u8NroaGZyJx96fqm8ETqrWxh0QH1VcHOQFquGbi0DaRceScHHkKvJr/W1lcq6NLrjiO8R9ckKq9G/R7B+sogeyaxICMFv4YtjDyZj1FTPLuMlGAsWBxPuz5Ipoj7q6HaiseE068lAr7pmWjP4SPNDthXLkfSKdNfgJgQ6R+nINKzwDhL6VPLY8g52UPRpvAVDzepU2iKRwKmYtfEnHBmRDaYdeIl0cKYbgoYC3zTTs6Ut26+8Q2Vtm22wS3MSigCaloKpxEIRmUU72MzUzCI2FWj2xbQKTtgOBYrAMZZ/FjPse0ejL26FAGKNJ7ei+DpkhjJ6PDveealiX9CcQhDWnuhwpTTyWBzqRydkjsVGe32ASOD+nE+CJqzULCJH0YnoUPWY8Rz7Y38ZaB81+WjjmRVqCVeHpkN9Ltq6RLvXlW4RrECwX2TRPWzrRxy2p88HdvbZBk8k9w7PYboflD1P4kKGkOl50i59548+G6mIlVGK2Cd2ygQaj7gSPg6WKUIocMqKG2Mx6SUFEgmQkEwknqaklJjcYljPfq7V2OKroBlPbGrutrMaddqL5VdgjqXmfVkl4H3Qy0kJpvhXxg/KegWKsTit1F4RhspQ4aG/HwlnKcQ4gjI1k79MiYrqsDMurWAv+XPBmJoJMWY8lrgykgdasZG0YIV9N/8LAsu4MV+/dy57PJmSdVvTNOyf7hoCO0yCx5g1Ayg5UIwKmRG9Lq+kBlJrrRVfLCaisBdU6Q2LVhw5YLLP5XDp8UoWdMjXGJzzHMgyFcc62HJ/iFxqVZ6QKjFkbc8mBykIxbOWx5kDNPoCh72LV9gOzSUrdXw/KpqutyUurU6O4c/qB3SdanVaNaBtzm52Nxd1aInTjNKh70PMaXUkRXgB1fmGMexTmg1rsF58/KMOfYn+cY4GRwxaLXPm2mw9EiufiQPmIVE/hAvobyTT8jp4aQHa69MZphlZZa6WYBuOt8WX8g+1r3ieKeagVZ7kI5QPlr1UAVD2bARSLZWp7Uzo4ryzXVmu3kDzFX1C7cPGvODPqa0NKYtoOGL4qlbFvn73YhakUV88GcIqx6sJMbqVfiq3gpY0Y/JNSkfgeIMk+yNnHIhs/h2fMMFrE29N3ZrVJXjKXLgYn5DrZNRqC18ueYyBOxa1m04XL5fkJzLQVcUZh6Qum4NbDDK2G8hPc3MmM99mxPvK+gW1l42SF6Y5M9kyB5JuPjSeK7rC6h01DcZsbqTLRgesgIaYeMTPIiBQtd+l1FaGq+wAdaNYZqHiP/j7R4o1d9R6yM0vkb9QCaOxfHP1h/z01Xgl+tFO8BzKX/Ob8a43HagUhj2kdXe6NUyn0MEIu8EuI8bH4nCxzeC9Hc5dMX/XoYeCLpLTl/6BrL+byOMhbJEO0O+QkDGD6muxNDVes/Bx75Bf/AGfPWXFSaPHpST9RdKrU3A4NhvYxViH4QVzJMhOzptkbignCaLkdRt88qZOE9bnZAR0uwOBQ8zCVv6N7u1yF25fbDTELV1gg2+dOj1llhmWykDwdsiXB3MkRLZChut6Ohf6YxVmtmWj2RY3Nwlzym0MY3jN7zHoE63MLlQzkfhtP3i25oymOVnagKOKr6CcqdcRrWXRuNHvHmL3rGOjQ/DlKXrgj+Ut3QEhRvvVtfix8Hyg8pEM+IXrROLUP/0Bnjua3Pbz42QnYPX8/hzI6xr8PghGYinGdz99rZUfTsTS9+ckMEfBZCkxMueW6YrokM3d/YyPk91rKH4kzdknRtwNCcXafkjL4iqU6anjYS7l0jTgwxHzcqrWXv0BGMLzrEeNiUZ8YQdoT9BCP6M7Bfx/6QlqtH8EGVPhJ/Qj37EZLzxAyG9v9aK/2qDI5DOvHrBIQe8cVfyjr83eI32aiGNfGX6ARH4snP4/3QybRLBGCDF9cm13cQ4fneNi/etDeQWYhLdW6ht+U/pY9fwZ91L4lMgVDPrp9uDU6spIZV6RT5e/s1M1JakndP8GRywNaQ/QSfYqmprTfMUzScdQepcMUmzDkMc1HaPoFeSDjU275i3b+9frn/wD0y9yICmVuZHN0cmVhbQplbmRvYmoKCjEyIDAgb2JqCjw8L1R5cGUvWE9iamVjdC9TdWJ0eXBlL0Zvcm0vQkJveFswIDAgMTAwIDQwXS9NYXRyaXhbLjc5IDAgMCAuNzkgMzYuMDAwMDMgNzgxLjI4OThdL1Jlc291cmNlczw8L1hPYmplY3Q8PC9mdWxscGFnZSAxMSAwIFI+Pj4+L0xlbmd0aCAyMC9GaWx0ZXIvRmxhdGVEZWNvZGU+PgpzdHJlYW0KeJzTTyvNySlITE9VcMkHABykBFMKZW5kc3RyZWFtCmVuZG9iagoKMTMgMCBvYmoKPDwvTGVuZ3RoIDI0L0ZpbHRlci9GbGF0ZURlY29kZT4+CnN0cmVhbQp4nFMoVNBPq3IryjVQcMlXCFQAACdABHoKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDE0CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA0MiAwMDAwMCBuIAowMDAwMDAwMDgxIDAwMDAwIG4gCjAwMDAwMDAxNzggMDAwMDAgbiAKMDAwMDAwMDI4MCAwMDAwMCBuIAowMDAwMDAwNTAyIDAwMDAwIG4gCjAwMDAwMDA1NjUgMDAwMDAgbiAKMDAwMDAwMDg1NSAwMDAwMCBuIAowMDAwMDAwOTA3IDAwMDAwIG4gCjAwMDAwMDMxMDIgMDAwMDAgbiAKMDAwMDAwMzE4MCAwMDAwMCBuIAowMDAwMDAzMjYwIDAwMDAwIG4gCjAwMDAwMDYwODUgMDAwMDAgbiAKMDAwMDAwNjI5NyAwMDAwMCBuIAoKdHJhaWxlcgo8PC9TaXplIDE0L0luZm8gNiAwIFIvUm9vdCA1IDAgUi9JRFs8MjFCNDE1QTkyMjQzOEE0QjBGREI1RDJGRThGRUIxRkE+PEQ1RDI3RUJFMzA5Qzk1MzQ5Mjc1QUI5OURCQjUwNTFCPl0+PgpzdGFydHhyZWYKNjM5MAolJUVPRgo=" download="PM-Workshop-Golden-Rules.pdf">Download cheat sheet</a></div>
+<p class="lead">Spend tokens where they improve the answer. Select a rule to revisit its simulation.</p>
+<div class="vPanel" id="ruleList"></div>
+<p class="vInset"><strong>Before sharing</strong> · Use approved tools and data. Verify figures, dates and sources against the original.</p>
+</div></section>
+
+<section id="sources" class="band" aria-label="Sources" hidden><div class="wrap">
+<h2>Sources and labels</h2>
+<p class="lead">The labels distinguish assumptions from published facts. <span class="tag src">Sourced</span> comes from the official Anthropic or OpenAI documentation, <span class="tag ill">Illustrative</span> is a made-up scenario to show a mechanism, <span class="tag est">Estimate</span> is an approximation still to be measured.</p>
+
+<h3 style="margin-top:24px">Sources · December 2026</h3>
+<ul>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic · Context windows and compaction</a> (how long conversations can be summarised)</li>
+<li><a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic: Pricing</a> (model prices, cache multipliers)</li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic: Prompt caching</a> (5-minute lifetime, what invalidates the cache)</li>
+<li><a href="https://code.claude.com/docs/en/prompt-caching">Claude Code: How Claude Code uses prompt caching</a> (model, effort and MCP changes, 1-hour cache on subscription, /usage)</li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/vision">Anthropic: Vision</a> (image token formula and limits)</li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/pdf-support">Anthropic: PDF support</a> (text + image per page)</li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">Anthropic: Token counting</a> (newer tokenizer, about 30% more tokens)</li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/effort">Anthropic: Effort</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Thinking</a> (effort levels and defaults, thinking billed as output)</li>
+<li><a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview">Anthropic: Agent Skills</a> (progressive disclosure, about 100 tokens per skill)</li>
+<li><a href="https://support.claude.com/en/articles/9517075-what-are-projects">Claude Help Center: What are projects?</a> (project knowledge, RAG up to 10×)</li>
+<li><a href="https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context">Claude Help Center: Chat search and memory</a></li>
+<li><a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a> (standard rates for short prompts, checked 13 December 2026)</li>
+<li><a href="https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt">Choosing a model in ChatGPT</a> (app labels and availability)</li>
+<li>OpenAI model guides · <a href="https://developers.openai.com/api/docs/models/gpt-6-luna">Luna</a>, <a href="https://developers.openai.com/api/docs/models/gpt-6.1-terra">Terra</a>, <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol">Sol</a> and <a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra">Astra</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/reasoning">OpenAI reasoning guide</a> (reasoning tokens and effort levels)</li>
+<li><a href="https://arxiv.org/abs/2307.03172">Liu et al. (2023), Lost in the Middle</a></li>
+</ul>
+</div></section>
+</main></div>
+
+
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const usd=n=>n<0.01?'$'+n.toFixed(4):n<1?'$'+n.toFixed(3):'$'+n.toFixed(2);
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+
+/* ---------- tabs ---------- */
+const paths={
+ challenge:'M3 4H21V17H14L9 21V17H3ZM9 9Q9 5 13 7T12 11M12 14v.1',
+ picker:'M12 3 21 12 12 21 3 12ZM9 12l2 2 4-4',
+ compare:'M3 3h7v18H3Zm11 6h7v12h-7Z',
+ golden:'M4 3h16v18l-8-5-8 5Zm4 7 3 3 5-6',
+ download:'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5',
+ check:'M4.5 12.5 9.5 17.5 20 6.5',
+ grid:'M3 4h18v16H3ZM3 10h18M10 10v10M3 15h18',
+ people:'M11 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Zm10 0a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM1.5 20v-1q0-5 6-5t6 5v1m1-5q7-2 8 4v1',
+ worker:'M3 9q0-2 2-2h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM12 7V3M10 3h4M8 12v3m8-3v3M1 12v3m22-3v3',
+ pencil:'m4 15 12-12 5 5L9 20l-6 1Zm10-10 5 5M4 15l5 5',
+ eye:'M2 12Q12-4 22 12 12 28 2 12Zm13.5 0a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
+ flask:'M8 3h8m-6 0v7L3 20q0 1 2 1h14q2 0 2-1l-7-10V3M7 15h10',
+
+ focus:'M9 3H5Q3 3 3 5v4m12-6h4q2 0 2 2v4M3 15v4q0 2 2 2h4m6 0h4q2 0 2-2v-4M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+ length:'M20 11a8 8 0 0 1-8 8H5l-3 2 1.5-5A8.7 8.7 0 0 1 2 11a9 8 0 0 1 18 0ZM7 9h8M7 13h5',
+ language:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 12h8M8 16h6',
+ messages:'M15 14H7l-4 3V5q0-2 2-2h10q2 0 2 2v7q0 2-2 2ZM8 17q0 2 2 2h7l4 3V10q0-2-2-2',
+ models:'m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5',
+ projects:'M2 7V5a1 1 0 0 1 1-1h6l2 3h9q2 0 2 2v9q0 2-2 2H4q-2 0-2-2ZM2 9h19',
+ skills:'M9.5 4c.5 6 2 8 8 8.5-6 1-7.5 2-8 8.5C8.5 15 7 13.5 1 12.5 7 12 8.5 10 9.5 4ZM18 2v6m-3-3h6m-2 11v5m-2.5-2.5h5',
+ sources:'M12 6C9 4 6 3.5 2 4v15c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2Zm0 0v15',
+ moon:'M20.7 14.5A9 9 0 0 1 9.5 3.3a9 9 0 1 0 11.2 11.2Z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
+ expand:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',shrink:'M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5',
+ sliders:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm7 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z',
+ reset:'M3.5 10A8.5 8.5 0 1 1 5 17M3.5 4v6h6',
+ chart:'M4 20V12M10 20V8M16 20V4M22 20V10',
+ play:'M6 4v16l13-8Z',info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 11v5m0-9v.5'
+};
+const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon)+e.innerHTML);
+const TABS=[['length','Conversation length'],['language','Language & files'],['messages','Messages'],['models','Models & effort'],['projects','Projects'],['skills','Skills'],['challenge','Live challenge'],['picker','Model picker'],['compare','Before vs. optimised'],['golden','Golden rules']];
+$('tabs').innerHTML=TABS.map(([id,l])=>`<button role="tab" id="t-${id}" aria-controls="${id}" data-t="${id}">${icon(id)}${l}</button>`).join('');
+const pages=[...TABS,['sources','Sources']];
+function show(id,jump=false){
+ if(id!=="skills")stopCycle();
+ if(id!=="length")stopRead();
+ if(id!=="messages"&&timer3!==null){clearInterval(timer3);timer3=null;$('lA').innerHTML=$('lB').innerHTML='';$('f3a').textContent=$('f3b').textContent='0';}
+ if(!pages.some(t=>t[0]===id))id='length';
+ pages.forEach(([t])=>{
+  $(t).hidden=t!==id;
+  if(t!=='sources'){
+   $('t-'+t).setAttribute('aria-selected',t===id);
+   $('t-'+t).tabIndex=(t===id||(id==='sources'&&t==='length'))?0:-1;
+   $(t).setAttribute('aria-labelledby','t-'+t);
+  }
+ });
+ $('t-sources').setAttribute('aria-pressed',id==='sources');
+ try{if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}catch(e){}
+
+ if(id!=='sources'){
+  const b=$('t-'+id),t=$('tabs');
+  t.scrollLeft=b.offsetLeft+b.offsetWidth/2-t.clientWidth/2;
+ }
+ if((jump||id==='sources')&&window.scrollY>0)window.scrollTo(0,0);
+ redraw();
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,true)});
+$('tabs').addEventListener('keydown',e=>{
+ if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+ e.preventDefault();
+ const i=TABS.findIndex(t=>!$(t[0]).hidden),j=e.key==='Home'?0:e.key==='End'?TABS.length-1:(i+(['ArrowRight','ArrowDown'].includes(e.key)?1:TABS.length-1))%TABS.length;
+ show(TABS[j][0],true);$('t-'+TABS[j][0]).focus({preventScroll:true});
+});
+let prior='length';
+$('t-sources').onclick=()=>{if(!$('sources').hidden)show(prior,true);else{prior=TABS.find(([id])=>!$(id).hidden)[0];show('sources',true)}};
+$('brand').onclick=()=>{show('length');window.scrollTo(0,0)};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+function theme(dark){
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ $('theme').innerHTML=icon(dark?'sun':'moon');
+ $('theme').title=dark?'Light mode':'Dark mode';
+ $('theme').setAttribute('aria-label',$('theme').title);
+}
+theme(false);
+try{theme(localStorage.getItem('pm-workshop-theme')==='dark')}catch{}
+$('theme').onclick=()=>{theme(document.documentElement.dataset.theme!=='dark');try{localStorage.setItem('pm-workshop-theme',document.documentElement.dataset.theme)}catch{}};
+if(!document.fullscreenEnabled)$('full').hidden=true;
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').hidden=true}};
+document.addEventListener('fullscreenchange',()=>{$('full').innerHTML=icon(document.fullscreenElement?'shrink':'expand');$('full').title=document.fullscreenElement?'Exit full screen':'Full screen';$('full').setAttribute('aria-label',$('full').title)});
+/* Dashboard graphics use the same token series as the detailed chart. */
+const accent='var(--claret)',mid='var(--dot)',pale='var(--pale)';
+const dot=(x,y,r,color,extra='')=>`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" fill="${color}" ${extra}/>`;
+const glyphs={
+ '0':[14,17,17,17,17,17,14],'1':[4,12,4,4,4,4,14],'2':[14,17,1,2,4,8,31],'3':[30,1,1,14,1,1,30],'4':[2,6,10,18,31,2,2],
+ '5':[31,16,16,30,1,1,30],'6':[6,8,16,30,17,17,14],'7':[31,1,2,4,8,8,8],'8':[14,17,17,14,17,17,14],'9':[14,17,17,15,1,2,12],',':[0,0,0,0,0,2,2,4]
+};
+function digital(value){
+ const str=fmt(value);let g='',x=0;
+ for(const ch of str){
+  glyphs[ch].forEach((bits,y)=>{for(let j=0;j<5;j++)if(bits&(16>>j))g+=dot(x+j*5.4+(ch===','?-10:2.6),2.6+y*5.4,2.1,'currentColor')});
+  x+=ch===','?17:33;
+ }
+ const digits=$('digits');digits.setAttribute('viewBox','0 0 '+(x-5)+' 43');
+ digits.style.width=(x-5)+'px';digits.setAttribute('aria-label',str+' tokens read');digits.innerHTML=g;
+}
+function dial(pct){
+ let g='';const p=Math.min(1,Math.max(0,pct/100)),limit=Math.round(p*32);
+ for(let i=0;i<32;i++){
+  const t=i/31,a=Math.PI*t,x=135-121*Math.cos(a),y=138-121*Math.sin(a);
+  const c=i>=limit?'none':i>=limit-3?accent:mid;
+  const stroke=i>=limit?'stroke="var(--dot)" stroke-width="1.15" stroke-dasharray="1.4 2"':'';
+  g+=dot(x,y,4.7,c,stroke+' class="tick" style="--i:'+i+'"');
+ }
+ for(let j=0;j<4;j++)for(let i=0;i<=68;i++){
+  const r=101-j*5,a=Math.PI*i/68,x=135-r*Math.cos(a),y=138-r*Math.sin(a);
+  g+=dot(x,y,1.15-j*.095,Math.abs(i-p*68)<.55&&pct>0?accent:i<=p*68?mid:pale);
+ }
+ $('meterArt').innerHTML=g;
+}
+function cloud(){
+ let g='';
+ for(let i=0;i<25;i++){
+  let col='';
+  for(let j=0;j<7;j++){
+   const h=Math.exp(-((j-3-Math.sin(i*.39)*1.5)**2)/5-((i-14)**2)/33);
+   col+=dot(3+i*11,7+j*10.8,(1.24+h*2.15).toFixed(2),h>.17?accent:mid,'opacity="'+(.24+.76*h).toFixed(2)+'"');
+  }
+  g+='<g style="--i:'+i+'">'+col+'</g>';
+ }
+ $('pulse').innerHTML=g;
+}
+cloud();
+let cumulative=false,series=[],picked=0,priorPaint='',lastMeter=null,prevTotal=null;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let animationId;
+function paint(d,savings,last){
+ if($('length').hidden){$('ctxNum').textContent=fmt(last);$('percent').textContent=+(last/10000).toFixed(2)+'%';$('ctxDots').innerHTML=Array.from({length:28},(_,i)=>'<i'+(i<Math.ceil(last*28/1e6)?' class=lit':'')+'></i>').join('');return}
+ const W=$('dotPlot').clientWidth||380,H=$('dotPlot').clientHeight||100;
+ const key=[d.N,d.S,d.R,d.rs,d.cost,W,H,cumulative].join('-');
+ if(key===priorPaint)return;
+ const initial=!priorPaint;priorPaint=key;
+ if(initial&&!reduced){$('dashboard').classList.add('intro');setTimeout(()=>$('dashboard').classList.remove('intro'),1100)}
+ else if(!reduced)$('dashboard').classList.remove('intro');
+ if(lastMeter!==savings){
+  dial(savings);lastMeter=savings;
+  $('savedPct').textContent=Math.abs(savings);
+  $('cacheLabel').textContent=savings<0?'Cache premium':'Cache savings';
+  $('gCaption').textContent=savings<0?'Extra input cost':'Saved on input cost';
+  $('saveLabel').textContent=savings<0?'Extra cost':'You save';
+ }
+ $('usdSave').textContent=usd(Math.abs(d.costNo-d.cost));
+ $('ctxNum').textContent=fmt(last);
+ const usage=last/1e6*100;
+ $('percent').textContent=(usage<.1?usage.toFixed(2):+usage.toFixed(2))+'%';
+ $('ctxDots').innerHTML=Array.from({length:28},(_,i)=>'<i'+(i<Math.ceil(usage/100*28)?' class="lit"':'')+'></i>').join('');
+ $('solo').textContent=fmt(d.N*d.S);$('asChat').textContent=fmt(d.total);
+ $('soloDots').style.width=(100*d.N*d.S/d.total)+'%';$('chatDots').style.width='100%';
+ $('multiple').textContent=$('f1bs').textContent+'.';
+ if(prevTotal!==d.total){
+  prevTotal=d.total;
+  if(!initial||reduced){if(animationId)cancelAnimationFrame(animationId);digital(d.total)}
+  else{
+   const start=performance.now();
+   function step(now){const t=Math.min(1,(now-start)/820);digital(d.total*(1-(1-t)**3));if(t<1)animationId=requestAnimationFrame(step)}
+   animationId=requestAnimationFrame(step);
+  }
+ }
+ let sum=0;series=d.ctx.map(n=>cumulative?(sum+=n):n);
+ picked=d.N-1;
+ const high=Math.max(...series),cols=Math.max(22,d.N),dx=W/cols,dy=H/10,rad=Math.min(3.55,dx*.34,dy*.36);
+ const art=$('dotArt');art.setAttribute('viewBox','0 0 '+W+' '+H);
+ let g='';
+ for(let k=0;k<cols;k++){
+  const i=Math.floor(k*d.N/cols),v=series[i],threshold=v/high*10;
+  let col='';
+  for(let j=0;j<10;j++){
+   const strength=Math.max(0,Math.min(1,threshold-j));
+   const color=strength===0?pale:i===d.N-1?accent:'var(--plotDot)';
+   col+=dot((k+.5)*dx,H-(j+.5)*dy,(rad*(strength>0?.69+.31*strength:.71)).toFixed(2),color,'opacity="'+(strength===0?1:.5+.5*strength)+'"');
+  }
+  g+='<g data-m="'+i+'" style="--i:'+k+'">'+col+'</g>';
+ }
+ art.innerHTML=g;$('hover').hidden=true;
+ $('dotPlot').setAttribute('aria-valuemax',d.N);
+ $('dotPlot').setAttribute('aria-valuenow',d.N);
+ $('dotPlot').setAttribute('aria-valuetext','Message '+d.N+', '+fmt(series.at(-1))+' tokens');
+ const nTicks=Math.min(6,d.N);
+ $('scale').innerHTML=Array.from({length:nTicks},(_,i)=>{
+  const n=nTicks===1?1:1+Math.round((d.N-1)*i/(nTicks-1));
+  return '<span>'+n+'</span>'
+ }).join('');
+}
+function explore(i){
+ const container=$('dotPlot'),tip=$('hover');
+ picked=Math.max(0,Math.min(series.length-1,i));
+ const label='Message '+(picked+1)+' · '+fmt(series[picked])+' tokens'+(cumulative?' total':'');
+ tip.textContent=label;tip.hidden=false;
+ const x=(picked+.5)/series.length*container.clientWidth;
+ tip.style.left=Math.max(0,Math.min(container.clientWidth-tip.offsetWidth,x-tip.offsetWidth*.5))+'px';
+ container.setAttribute('aria-valuenow',picked+1);container.setAttribute('aria-valuetext',label);
+ for(const el of $('dotArt').children)el.classList.toggle('chosen',+el.dataset.m===picked);
+}
+const plot=$('dotPlot');
+plot.onpointermove=plot.onpointerdown=e=>explore(Math.floor((e.clientX-plot.getBoundingClientRect().left)/plot.clientWidth*series.length));
+plot.onfocus=()=>explore(picked);
+plot.onpointerleave=plot.onblur=()=>{$('hover').hidden=true;for(const el of $('dotArt').children)el.classList.remove('chosen')};
+plot.onkeydown=e=>{
+ if(e.key==='Escape'){plot.blur();return}
+ const inc={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,Home:-100,End:100}[e.key];
+ if(inc){e.preventDefault();explore(picked+inc)}
+};
+for(const id of ['per','sum'])$(id).onclick=()=>{cumulative=id==='sum';$('per').setAttribute('aria-pressed',!cumulative);$('sum').setAttribute('aria-pressed',cumulative);draw1()};
+$('more').onclick=()=>{$('aboutCache').focus({preventScroll:true});$('aboutCache').scrollIntoView({behavior:reduced?'instant':'smooth'})};
+$('context').onclick=()=>show('length',true);
+function focusMode(on){
+ document.documentElement.classList.toggle('focused',on);
+ $('focus').setAttribute('aria-pressed',on);$('focus').title=on?'Show navigation':'Hide navigation';
+ redraw();
+}
+$('focus').onclick=()=>focusMode(!document.documentElement.classList.contains('focused'));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&document.documentElement.classList.contains('focused'))focusMode(false);
+});
+document.querySelectorAll('.ctl').forEach(box=>{
+ box.insertAdjacentHTML('afterbegin','<div class="panelHead"><h3>'+icon('sliders')+'Simulation settings</h3><button class="reset">'+icon('reset')+'Reset</button></div>');
+ const inputs=box.querySelectorAll('input');
+ function update(el){
+  if(el.type==='range'){
+   el.style.setProperty('--pos',100*(el.value-el.min)/(el.max-el.min)+'%');
+   el.setAttribute('aria-valuetext',fmt(+el.value)+(el.id==='s6u'?'%':''));
+  }
+ }
+ inputs.forEach(el=>{update(el);el.addEventListener('input',()=>update(el))});
+ box.querySelector('.reset').onclick=()=>{
+  if(box.querySelector('#s1n')){$('warmSummary').checked=false;cumulative=false;$('per').setAttribute('aria-pressed','true');$('sum').setAttribute('aria-pressed','false')}
+  inputs.forEach(el=>{if(el.type==='range')el.value=el.defaultValue;else el.checked=el.defaultChecked;el.dispatchEvent(new Event('input',{bubbles:true}))});
+  box.querySelector('#eff button[data-i="1"]')?.click();if(box.querySelector('#eff'))filterModels('all');
+ };
+});
+$('imgp').addEventListener('click',()=>queueMicrotask(()=>['s2w','s2h'].forEach(id=>$(id).dispatchEvent(new Event('input')))));
+/* ---------- tab 1 ---------- */
+const P={in:4,w:5,r:0.20}; // Opus 5.5, $ per million tokens (sourced)
+const SUM=2000;
+const CACHE_MIN=512;
+function cacheBill(input,prior,rate,enabled){
+ const hit=enabled && prior>=CACHE_MIN ? Math.min(prior,input):0;
+ const write=enabled&&input>=CACHE_MIN?input-hit:0;
+ const normal=input-write-hit;
+ return {hit,write,normal,cost:(normal*rate.in+write*rate.w+hit*rate.r)/1e6};
+}
+function runConversation(N,S,rs,R,warm=false){
+ const ctx=[];let prev=0,cost=0,costNo=0,total=0,hit=0,write=0,normal=0;
+ for(let n=1;n<=N;n++){
+  const fresh=rs&&n===R+1;
+  if(fresh)prev=SUM;
+  const read=prev+S,charge=cacheBill(read,fresh&&!warm?0:prev,P,true);
+  ctx.push(read);total+=read;
+  cost+=charge.cost;costNo+=read*P.in/1e6;
+  hit+=charge.hit;write+=charge.write;normal+=charge.normal;
+  prev=read;
+ }
+ return {N,S,cache:true,rs,R,ctx,total,cost,costNo,hit,write,normal};
+}
+function sim1(){
+ return runConversation(+$('s1n').value,+$('s1s').value,$('s1r').checked,+$('s1rr').value,$('warmSummary').checked);
+}
+const fmtCash=(n,places=2)=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:places,maximumFractionDigits:places});
+const pctDiff=(a,b)=>a===b?'0%':((b-a)*100/a).toFixed(1)+'%';
+const levers=[
+ ['restart','Conversation','One thread','Restart after Q20'],
+ ['text','Report','PDF','Markdown'],
+ ['batch','Requests','One at a time','Five at a time'],
+ ['model','Model','Fable 5.2','Sonnet 5.5'],
+ ['effort','Effort','Max','Medium'],
+ ['skill','Method','Paste each time','Use a skill']
+];
+function briefMath(p={},cache=false){
+ const rate=p.model?{in:2,w:2.5,r:.1,out:10}:{in:8,w:10,r:.2,out:40};
+ const batch=p.batch?5:1,reason=p.effort?1500:16000;
+ const start=20000+(p.text?0:15680)+(p.skill?700:0);
+ let memory=start,prefix=0;
+ const r={calls:0,input:0,hit:0,write:0,normal:0,visible:0,think:0,incost:0,outcost:0};
+ function bill(extra,out){
+  const n=memory+extra,c=cacheBill(n,prefix,rate,cache);
+  r.calls++;r.input+=n;r.hit+=c.hit;r.write+=c.write;r.normal+=c.normal;
+  r.visible+=out;r.think+=reason;r.incost+=c.cost;r.outcost+=(out+reason)*rate.out/1e6;
+  memory=n+out;prefix=n;
+ }
+ for(let i=0;i<30;i+=batch){
+  if(i===20&&p.restart){bill(50,2000);memory=start+2000;prefix=0}
+  bill(batch*150+(p.skill?0:600),batch*400);
+ }
+ r.total=r.input+r.visible+r.think;r.cost=r.incost+r.outcost;
+ return r;
+}
+
+function quality(c){return 100-38*(1-Math.exp(-c/140000))}
+function draw1(){
+ const d=sim1(),svg=$('c1'),W=svg.clientWidth,H=svg.clientHeight;
+ $('s1nv').textContent=d.N;$('s1sv').textContent=fmt(d.S);$('s1rrv').textContent=d.R;
+ $('s1rr').disabled=!d.rs;
+ const last=d.ctx[d.N-1],savings=Math.round((1-d.cost/d.costNo)*100);
+ $('f1a').textContent=fmt(last);
+ $('f1as').textContent=`tokens read for message ${d.N} (${(last/d.S).toFixed(0)}× message 1)`;
+ $('f1b').textContent=fmt(d.total/d.S)+'×';
+ $('f1bs').textContent=`total read = ${fmt(d.total)} tokens, versus ${d.N}× if each message were read alone`;
+ $('f1c').textContent=usd(d.costNo);$('f1d').textContent=usd(d.cost);
+ $('f1ds').textContent='same conversation with cache: '+(savings===0?'same cost':Math.abs(savings)+'% '+(savings<0?'more expensive':'cheaper'));
+ redrawRestart(d);paint(d,savings,last);
+ if(!W||!H)return;
+ const small=W<490,pad={l:small?35:48,r:small?40:48,t:15,b:35},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+ const max=Math.max(...d.ctx),unit=10**Math.floor(Math.log10(max/4)),interval=[1,1.25,1.5,2,2.5,3,4,5,6,7.5,8,10].find(v=>v*unit*4>=max)*unit;
+ const ymax=4*interval,bw=iw/d.N,ox=i=>pad.l+(i+.5)*bw,qy=q=>pad.t+ih-ih*(q-60)/40;
+ const line=(x,y,u,v,col='var(--rule)',dash='')=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${col}" stroke-dasharray="${dash}"/>`;
+ const txt=(x,y,t,align='middle',col='var(--mute)')=>`<text x="${x}" y="${y}" text-anchor="${align}" fill="${col}" font-size="${small?11:12}">${t}</text>`;
+ let g='<defs><linearGradient id="ink" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="var(--bar)"/><stop offset="1" stop-color="var(--base)"/></linearGradient></defs>';
+ for(let k=0;k<=4;k++){
+  const v=interval*k,y=pad.t+ih-ih*k/4;
+  g+=line(pad.l,y,W-pad.r,y,'var(--rule)',k?'4 4':'')+txt(pad.l-9,y+4,v>=1000&&v%100===0?v/1000+'k':fmt(v),'end')+txt(W-pad.r+6,y+4,k===0?'Low':k===4?'High':'','start','var(--accentText)');
+ }
+ d.ctx.forEach((v,i)=>{
+  const h=ih*v/ymax,w=Math.min(62,bw*.72),x=ox(i)-w/2,y=pad.t+ih-h,r=Math.min(w/2,h,3.2);
+  g+=`<path d="M${x} ${pad.t+ih}V${y+r}q0 ${-r} ${r} ${-r}h${w-2*r}q${r} 0 ${r} ${r}V${pad.t+ih}Z" fill="url(#ink)" opacity="${d.rs&&i<d.R?.65:1}"/>`;
+ });
+ const pts=d.ctx.map((v,i)=>ox(i)+','+qy(quality(v))).join(' ');
+ g+=`<polyline points="${pts}" fill="none" stroke="var(--claret)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+ d.ctx.forEach((v,i)=>{if(!i||i===d.N-1||bw>28||((i+1)%5===0&&bw>9))g+=`<circle cx="${ox(i)}" cy="${qy(quality(v))}" r="3.3" fill="var(--claret)" stroke="var(--bg)" stroke-width="1.2"/>`});
+ const step=[1,2,5,10,15,20].find(n=>n*bw>=(small?26:39))||20;
+ for(let n=1;n<=d.N;n++)if(n===1||n===d.N||(n%step===0&&(n-1)*bw>19&&(d.N-n)*bw>19))g+=txt(ox(n-1),H-11,n);
+ if(d.rs&&d.R<d.N){
+  const x=pad.l+d.R*bw,s=x>W/2?-1:1;
+  g+=line(x,pad.t,x,pad.t+ih,'var(--ink)','4 4')+txt(x+s*6,pad.t+ih-10,'restart',s<0?'end':'start','var(--ink)').replace('<text ','<text style="paint-order:stroke;stroke:var(--bg);stroke-width:4px" ');
+ }
+ g+='<g id="cursor" visibility="hidden">'+line(0,pad.t,0,pad.t+ih,'var(--ink)','2 3')+'</g>';
+ svg.innerHTML=g;
+ svg.setAttribute('aria-label','Tokens read by message. Last message: '+fmt(last)+' tokens. Total: '+fmt(d.total)+' tokens.');
+ const tip=$('tip');tip.hidden=true;
+ svg.onpointermove=e=>{
+  const i=Math.max(0,Math.min(d.N-1,Math.floor((e.clientX-svg.getBoundingClientRect().left-pad.l)/bw)));
+  $('cursor').setAttribute('transform','translate('+ox(i)+' 0)');$('cursor').setAttribute('visibility','visible');
+  tip.hidden=false;tip.innerHTML='<b>Message '+(i+1)+'</b><br>'+fmt(d.ctx[i])+' tokens<br>Quality curve is illustrative';
+  tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,ox(i)+(ox(i)>W/2?-tip.offsetWidth-12:12)))+'px';
+ };
+ svg.onpointerleave=()=>{tip.hidden=true;$('cursor').setAttribute('visibility','hidden')};
+}
+['s1n','s1s','s1r','s1rr'].forEach(id=>$(id).addEventListener('input',draw1));
+
+function drawU(){
+ const svg=$('u1'),W=svg.clientWidth,H=svg.clientHeight;
+ if(W<1||H<1)return;
+ const narrow=W<465,tiny=W<320,edge=narrow?14:28,top=69,bottom=H-78,cx=W/2;
+ const curve='M'+edge+' '+top+' Q'+cx+' '+(bottom*2-top)+' '+(W-edge)+' '+top;
+ const mark=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="11" fill="${c}" opacity=".12"/><circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="var(--bg)" stroke-width="2"/>`;
+ const label=(x,y,anchor,head,body,col)=>`<g text-anchor="${anchor}"><text x="${x}" y="${y}" font-size="${tiny?13:narrow?14:16}" fill="${col}" font-weight="600">${head}</text><text x="${x}" y="${y+21}" font-size="${tiny?12:14}" fill="var(--mute)">${body}</text></g>`;
+ svg.innerHTML=`<defs><linearGradient id="tintU" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--brand)" stop-opacity=".105"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></linearGradient>
+ <linearGradient id="lineU"><stop stop-color="var(--ink)"/><stop offset=".43" stop-color="var(--brand)"/><stop offset=".57" stop-color="var(--brand)"/><stop offset="1" stop-color="var(--ink)"/></linearGradient></defs>
+ <path d="${curve} V${bottom+6} H${edge} Z" fill="url(#tintU)"/>
+ <path d="${curve}" stroke="url(#lineU)" stroke-width="3.5" fill="none"/>
+ <path d="M${cx} ${bottom+10}v14" stroke="var(--brand)" stroke-dasharray="3 3"/>
+ ${mark(edge,top,'var(--ink)')}${mark(W-edge,top,'var(--ink)')}${mark(cx,bottom,'var(--brand)')}
+ ${label(edge-6,19,'start','Beginning',narrow?'Easier to find':'Key facts stand out','var(--ink)')}
+ ${label(W-edge+6,19,'end','End',narrow?'Easier to find':'Recall improves again','var(--ink)')}
+ ${label(cx,bottom+42,'middle','Middle','Key facts are easier to miss','var(--accentText)')}`;
+}
+/* ---------- tab 2 ---------- */
+const LANGS=[
+ ['English','Please summarise the attached private equity report in five bullet points for our clients.',['Please',' summar','ise',' the',' attached',' private',' equity',' report',' in',' five',' bullet',' points',' for',' our',' clients','.'],18],
+ ['French','Merci de résumer le rapport ci-joint sur le private equity en cinq points pour nos clients.',['Mer','ci',' de',' rés','umer',' le',' rapport',' ci','-','joint',' sur',' le',' private',' equity',' en',' cinq',' points',' pour',' nos',' clients','.'],25],
+ ['Dutch','Vat het bijgevoegde rapport over private equity samen in vijf punten voor onze klanten.',['Vat',' het',' bij','ge','voeg','de',' rapport',' over',' private',' equity',' samen',' in',' vijf',' punten',' voor',' onze',' kl','anten','.'],24]];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawLangs(){
+  const base=LANGS[0][3];
+  $('langs').innerHTML=LANGS.map(([l,s,t,n])=>`<div class="sentence"><div class="row"><span class="t">${l}</span><div class="track"><div class="fill b2" style="width:${n/30*100}%"></div></div><span class="n">≈ ${n} tokens ${n>base?`<small style="color:var(--claret)">+${Math.round((n/base-1)*100)}%</small>`:''}</span></div><div class="tok" style="margin-top:8px">${t.map(x=>`<span>${esc(x).replace(/ /g,'&nbsp;')}</span>`).join('')}</div></div>`).join('');
+}
+function imgTokens(w,h){
+  let s=Math.min(1,2576/Math.max(w,h));
+  let W=Math.round(w*s),Hh=Math.round(h*s);
+  while(Math.ceil(W/28)*Math.ceil(Hh/28)>4784){s*=0.995;W=Math.round(w*s);Hh=Math.round(h*s)}
+  return {W,H:Hh,t:Math.ceil(W/28)*Math.ceil(Hh/28)};
+}
+function drawFiles(){
+  const p=+$('s2p').value,d=+$('s2d').value;$('s2pv').textContent=p;$('s2dv').textContent=fmt(d);
+  const page=imgTokens(1700,2200).t; // a page scanned as an image
+  const F=[['.md text',p*d,''],['Word',p*d,'dash'],['PDF',p*(d+1568),''],['Page images',p*page,'b2']];
+  const mx=Math.max(...F.map(f=>f[1]));
+  $('files').innerHTML=F.map(([l,v,c])=>`<div class="row"><span class="t">${l}</span><div class="track"><div class="fill ${c}" style="width:${v/mx*100}%"></div></div><span class="n">${fmt(v)}</span></div>`).join('')+`<p class="note">Page images: each page as a 1700×2200 px scan = ${fmt(page)} tokens, and the model must read text from pixels.</p>`;
+}
+const PRE=[['Small icon',200,200],['Screenshot (Full HD)',1920,1080],['Scanned A4 page',1700,2200],['Phone photo',4032,3024]];
+$('imgp').innerHTML=PRE.map(([l,w,h],i)=>`<button data-i="${i}" aria-pressed="false">${l}</button>`).join('');
+$('imgp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [,w,h]=PRE[b.dataset.i];$('s2w').value=w;$('s2h').value=h;drawImg()});
+function drawImg(){
+  const w=+$('s2w').value,h=+$('s2h').value;$('s2wv').textContent=fmt(w);$('s2hv').textContent=fmt(h);
+  const r=imgTokens(w,h);
+  $('f2a').textContent=`${fmt(r.W)}×${fmt(r.H)}`;
+  $('f2as').textContent=(r.W===w&&r.H===h)?'px: not resized':'px after automatic downscaling';
+  $('f2b').textContent=fmt(r.t);
+  [...$('imgp').children].forEach((b,i)=>b.setAttribute('aria-pressed',PRE[i][1]===w&&PRE[i][2]===h));
+}
+['s2p','s2d'].forEach(id=>$(id).addEventListener('input',drawFiles));
+['s2w','s2h'].forEach(id=>$(id).addEventListener('input',drawImg));
+
+/* ---------- tab 3 ---------- */
+const Q=150,A=400;let timer3=null;
+function play3(){
+  clearInterval(timer3);$('lA').innerHTML='';$('lB').innerHTML='';$('f3a').textContent='0';$('f3b').textContent='0';$('r3').textContent='';
+  let k=0,tA=0;
+  $('lB').innerHTML=`<div class="blk q" style="height:${5*Q/12}px">5 questions in one message</div><div class="blk" style="height:${5*A/12}px">5 answers</div>`;
+  $('f3b').textContent=fmt(5*(Q+A));
+  timer3=setInterval(()=>{
+    k++;tA+=k*(Q+A);
+    [...$('lA').children].forEach(c=>c.classList.add('old'));
+    $('lA').insertAdjacentHTML('beforeend',`<div class="blk q">Question ${k}</div><div class="blk">Answer ${k} · re-reads ${fmt((k-1)*(Q+A))} tokens first</div>`);
+    $('f3a').textContent=fmt(tA);
+    if(k===5){clearInterval(timer3);timer3=null;$('r3').textContent=`Separate messages process ${(tA/(5*(Q+A))).toFixed(1)}× as much cumulative context.`}
+  },matchMedia('(prefers-reduced-motion:reduce)').matches?10:900);
+}
+$('play3').addEventListener('click',play3);
+
+/* ---------- tab 4 ---------- */
+const MODELS=[
+ ['Haiku 5.5',.10,.50,'medium','Claude','Translate a short email, classify incoming requests or summarise a paragraph.'],
+ ['Sonnet 5.5',2,10,'high','Claude','Draft a client update or review the main findings of a report.'],
+ ['Opus 5.5',4,20,'medium','Claude','Reconcile conflicting figures across several reports and check the sources.'],
+ ['Fable 5.2',8,40,'high','Claude','Stress-test a complex investment thesis across several scenarios.'],
+ ['GPT-6 Luna',.10,.50,'medium','OpenAI','Sort a large batch of questions by topic or extract a date from each one.'],
+ ['GPT-6.1 Terra',1,5,'medium','OpenAI','Read a chart and draft a short explanation for a colleague.'],
+ ['GPT-6.2 Sol',2,10,'—','OpenAI','Review a proposal, flag gaps and draft follow-up questions.'],
+ ['GPT-6.3 Astra',8,40,'—','OpenAI','Check a research brief against several reports and explain conflicting assumptions.']
+];
+const EFF=[['low',200],['medium',1500],['high',4000],['xhigh',8000],['max',16000]];
+const families=[['all','Compare all'],['Claude','Claude'],['OpenAI','ChatGPT / OpenAI']];
+let effI=1,provider='all';
+$('providers').innerHTML=families.map(([p,label],i)=>`<button data-i="${i}" aria-pressed="${!i}">${label}</button>`).join('');
+$('providers').addEventListener('click',e=>{const b=e.target.closest('button');if(b)filterModels(families[+b.dataset.i][0])});
+$('eff').innerHTML=EFF.map(([e],i)=>`<button data-i="${i}" aria-pressed="${i===effI}">${e}</button>`).join('');
+$('eff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;effI=+b.dataset.i;[...$('eff').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===effI));drawModels()});
+const selectedModels=()=>MODELS.filter(m=>provider==='all'||provider===m[4]);
+/* Workshop pairings are independent of the order used in the cost simulator. */
+const taskGuide=[
+ ['Complex reasoning','Fable 5.2','GPT-6.3 Astra'],
+ ['Multi-step analysis','Opus 5.5','GPT-6.2 Sol'],
+ ['Everyday work','Sonnet 5.5','GPT-6.1 Terra'],
+ ['Quick, repetitive tasks','Haiku 5.5','GPT-6 Luna']
+];
+function renderTaskGuide(rows){
+ const visible=new Map(rows.map(row=>[row[0],row]));
+ const columns=[['Claude','Claude'],['OpenAI','ChatGPT / OpenAI']].filter(([key])=>rows.some(r=>r[4]===key));
+ const heading=columns.map(([key,label])=>`<th scope="col"><span class="familyMark ${key}"></span>${label}</th>`).join('');
+ const body=taskGuide.map(([task,...names])=>{
+  const cells=names.filter(name=>visible.has(name)).map(name=>{
+   const [,input,output,effort,key,example]=visible.get(name);
+   const family=columns.find(c=>c[0]===key)[1];
+   return `<td><div class="card"><span class="mobileFamily"><span class="familyMark ${key}"></span>${family}</span><strong>${name}</strong><p>${example}</p></div></td>`;
+  }).join('');
+  return `<tr><th scope="row">${task}</th>${cells}</tr>`;
+ }).join('');
+ $('mgrid').innerHTML=`<table class="guideTable" aria-labelledby="guideHeading"><thead><tr><th scope="col">Task</th>${heading}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function filterModels(name){
+ provider=name;
+ [...$('providers').children].forEach((el,i)=>el.setAttribute('aria-pressed',families[i][0]===provider));
+ $('chatGuide').hidden=name==='Claude';
+ const rows=selectedModels();
+ $('ptab').tBodies[0].innerHTML=rows.map(([m,i,o,e,k])=>`<tr><td><strong>${m}</strong><small>${k}</small></td><td class="num">$${i.toFixed(2)}</td><td class="num">$${o.toFixed(2)}</td><td>${e}</td></tr>`).join('');
+ renderTaskGuide(rows);
+ drawModels();
+}
+function drawModels(){
+ const q=+$('s4q').value;$('s4qv').textContent=fmt(q);
+ const th=EFF[effI][1],IN=2000,OUT=600;
+ const c=selectedModels().map(([m,i,o,e,k])=>[m,(IN*i+(OUT+th)*o)/1e6*q,k]);
+ const mx=Math.max(...c.map(x=>x[1]));
+ let report=`<p class="inputs">${fmt(IN)} in · ${fmt(OUT)} visible out · <strong>${fmt(th)} reasoning</strong> · ${fmt(q)} questions</p>`;
+ for(const k of ['Claude','OpenAI']){
+  const group=c.filter(x=>x[2]===k);if(!group.length)continue;
+  report+='<h4>'+k+'</h4>'+group.map(([m,v])=>`<div class="row"><span class="t">${m}</span><div class="track"><div class="fill ${k==='OpenAI'?'b2':''}" style="width:${v/mx*100}%"></div></div><span class="n">${usd(v)}</span></div>`).join('');
+ }
+ $('mrows').innerHTML=report;
+}
+$('s4q').addEventListener('input',drawModels);
+filterModels('all');
+/* ---------- tab 5 ---------- */
+let pm='with';
+$('pmode').innerHTML=[['without','Without a project'],['with','With a project']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===pm}">${l}</button>`).join('');
+$('pmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pm=b.dataset.k;$('s5p').checked=pm==='with';drawPB();[...$('pmode').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===pm));drawProj()});
+function drawProj(){
+  const svg=$('pd'),W=svg.clientWidth,H=320;if(!W)return;const vw=Math.max(W,545);svg.setAttribute("viewBox","0 0 "+vw+" 320");svg.style.height=(320*W/vw)+"px";drawDiagram(svg,vw,H)}function drawDiagram(svg,W,H){
+  const n=3,cw=Math.min(200,(W-40)/n-20),gap=(W-n*cw)/(n+1);
+  const doc=(x,y,l,col)=>`<g class="pop"><rect rx="8" x="${x}" y="${y}" width="58" height="72" fill="var(--bg)" stroke="${col}" stroke-width="1.65"/><path d="M${x+10} ${y+20}h38M${x+10} ${y+32}h38M${x+10} ${y+44}h28" stroke="${col}" stroke-width="2"/><text x="${x+29}" y="${y+90}" text-anchor="middle" font-size="13" fill="var(--mute)">${l}</text></g>`;
+  let g='';
+  if(pm==='with'){
+    g+=`<rect rx="8" x="10" y="8" width="${W-20}" height="${H-16}" fill="none" stroke="var(--teal)" stroke-width="1.65" stroke-dasharray="8 6"/><text x="24" y="34" font-size="16" font-weight="600" fill="var(--teal)">Project: Private markets outlook</text>`;
+    const fx=W/2-110;
+    g+=doc(fx,48,'Report A','var(--teal)')+doc(fx+80,48,'Report B','var(--teal)')+doc(fx+160,48,'Instructions','var(--claret)');
+    for(let i=0;i<n;i++){const x=gap+i*(cw+gap);g+=`<line x1="${W/2}" y1="150" x2="${x+cw/2}" y2="200" stroke="var(--teal)" stroke-width="2"/><rect rx="8" x="${x}" y="200" width="${cw}" height="80" fill="var(--panel)" stroke="var(--rule)"/><text x="${x+cw/2}" y="236" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">Chat ${i+1}</text><text x="${x+cw/2}" y="260" text-anchor="middle" font-size="13" fill="var(--mute)">sees all project files</text>`}
+  }else{
+    for(let i=0;i<n;i++){const x=gap+i*(cw+gap);g+=`<rect rx="8" x="${x}" y="40" width="${cw}" height="240" fill="var(--panel)" stroke="var(--rule)"/><text x="${x+cw/2}" y="70" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">Chat ${i+1}</text>`+doc(x+cw/2-29,96,'upload again','var(--claret)')+`<text x="${x+cw/2}" y="230" text-anchor="middle" font-size="13" fill="var(--mute)">sees only</text><text x="${x+cw/2}" y="248" text-anchor="middle" font-size="13" fill="var(--mute)">what is attached here</text>`}
+  }
+  svg.innerHTML=g;
+}
+
+function drawPB(){
+  const n=+$('s5n').value,p=$('s5p').checked,m=$('s5m').checked;$('s5nv').textContent=n;
+  const up=p?1:n, retype=m?0:n*300, mem=m?n*500:0;
+  $('pfigs').innerHTML=`<div class="fig ${p?'':'alt'}"><b>${up}</b><small>time${up>1?'s':''} you upload the report</small></div><div class="fig ${m?'':'alt'}"><b>${m?0:n}</b><small>times you re-explain your context</small></div><div class="fig"><b>${p?'Same':'Varies'}</b><small>instructions in every chat</small></div>`;
+  const R=[['You retype context',retype,'b2'],['Memory adds',mem,'']];const mx=n*500;
+  $('prow').innerHTML=`<p style="margin:0">Extra tokens across ${n} chats</p>`+R.map(([l,v,c])=>`<div class="row"><span class="t">${l}</span><div class="track"><div class="fill ${c}" style="width:${v/mx*100}%"></div></div><span class="n">${fmt(v)}</span></div>`).join('')+`<p style="margin-top:8px">${m?'Memory costs a few tokens per chat, but you never re-explain who you are.':'Without memory, every chat starts from zero and you do the remembering.'}</p>`;
+}
+['s5n','s5p','s5m'].forEach(id=>$(id).addEventListener('input',drawPB));
+
+/* ---------- tab 6 ---------- */
+function drawSkills(){
+  const n=+$('s6n').value,ins=+$('s6i').value,c=+$('s6c').value,u=+$('s6u').value/100;
+  $('s6nv').textContent=n;$('s6iv').textContent=fmt(ins);$('s6cv').textContent=c;$('s6uv').textContent=Math.round(u*100)+'%';
+  const used=Math.round(c*u);
+  const skill=c*n*100+used*ins, paste=used*ins, pasteAll=c*ins;
+  const R=[['Skill: descriptions always loaded',c*n*100,'b2'],['Skill: full method, only when used',used*ins,''],['Pasting the method when you remember',paste,''],['Pasting it in every chat, to be safe',pasteAll,'b2']];
+  const mx=Math.max(...R.map(r=>r[1]));
+  $('krows').innerHTML=`<p style="margin:0 0 6px">Tokens per month, ${c} chats, method needed in ${used} of them</p>`+R.map(([l,v,cl])=>`<div class="row"><span class="t" style="font-size:15px">${l}</span><div class="track"><div class="fill ${cl}" style="width:${Math.max(.6,v/mx*100)}%"></div></div><span class="n">${fmt(v)}</span></div>`).join('')+
+   `<p style="margin-top:10px">A skill makes the method <strong>consistent and repeatable</strong>. Compare the first two rows together with each pasting option. Skills can add tokens.</p>`;
+}
+['s6n','s6i','s6c','s6u'].forEach(id=>$(id).addEventListener('input',drawSkills));
+const LOOP=[
+ ['Create','Write the steps, the output format and one example of a good result.','“For each report, extract the main trend, the period it covers and the source page.”','pencil'],
+ ['Test','Use the skill on a real task and inspect the first result.','“Apply the review to the McKinsey report. Return one row for each trend.”','flask'],
+ ['Observe','Look for missing information, errors or unnecessary work.','One row gives a trend but no page number. Another mixes a forecast with historical data.','eye'],
+ ['Improve','Update the instructions using what you learned. Run the revised skill again.','“Label each trend as observed or forecast. If you cannot find a page number, write ‘page unavailable’.”','sliders']
+];
+$('loop').innerHTML=LOOP.map(([name,desc,ex,sym],i)=>`<button data-i="${i}" aria-pressed="${i===0}" aria-controls="stepCopy stepExample"><span>${icon(sym)}</span>${name}</button>`).join('');
+let t6=null,stepIndex=0;
+function selectStep(i){
+ stepIndex=i;
+ [...$('loop').children].forEach((el,k)=>el.setAttribute('aria-pressed',i===k));
+ $('phase').textContent='Step '+(i+1)+' of 4';
+ $('stepName').textContent=LOOP[i][0];$('stepCopy').textContent=LOOP[i][1];$('stepExample').textContent=LOOP[i][2];
+}
+function stopCycle(){
+ if(t6!==null)clearInterval(t6);
+ t6=null;
+ $('cycleAction').textContent='Run the loop';
+ $('play6').setAttribute('aria-label','Run the loop');$('play6').setAttribute('aria-pressed','false');
+}
+$('loop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stopCycle();selectStep(+b.dataset.i)});
+$('play6').addEventListener('click',()=>{
+ if(t6!==null){stopCycle();return}
+ $('cycleAction').textContent='Pause';$('play6').setAttribute('aria-label','Pause the loop');$('play6').setAttribute('aria-pressed','true');
+ let n=0;t6=setInterval(()=>{selectStep((stepIndex+1)%4);if(++n===4)stopCycle()},4200);
+});
+selectStep(0);
+let demoTimer;
+$('demo').addEventListener('click',()=>{
+ const flow=$('flow');clearTimeout(demoTimer);
+ flow.classList.remove('running');void flow.offsetWidth;flow.classList.add('running');
+ $('runStatus').textContent='The two agents check their reports against the same three rules.';
+ demoTimer=setTimeout(()=>{
+   flow.classList.remove('running');
+   $('runStatus').textContent='The two reviews now share the same fields. You can compare the trends, periods and source pages.';
+ },reduced?1500:3950);
+});
+const RULES=[
+ ['Minimal instructions','Every line must change what Claude does.',
+  'You are a very experienced and highly skilled financial analyst who always works carefully and thoroughly. It is very important that you are accurate. Please always make sure to read everything with great attention to detail and to be helpful.',
+  'Cite report and page for every figure.\nIf a figure is missing, write "not in sources".'],
+ ['Examples over descriptions','Show one input and the output you want.',
+  'The summary should be professional, concise but complete, well structured, easy to read for clients, with a clear conclusion and an appropriate tone.',
+  'Example output:\n"Private debt: €1.9tn AUM (Bain, p.12). Favoured in 2027: mid-cap direct lending."'],
+ ['Separate what from how','The skill holds your business rules, not general advice.',
+  'Read the PDF carefully. Use your knowledge of finance. Think step by step. Write in good English. Check your spelling.',
+  'Asset classes: PE, private debt, real estate, infrastructure.\nOrder: Europe, then Belgium.\nEnd with a 2027 recommendation, marked "AI working draft".'],
+ ['Precise trigger','The description says exactly when to use it.',
+  'description: Helps with documents and analysis.',
+  'description: Analyse private markets reports (McKinsey, Bain, Invest Europe) into the yearly outlook grid. Use when asked for the private markets outlook.']];
+function drawRule(){
+ $('rules').innerHTML=RULES.map(([title,tip,before,after])=>`<section class="rulePair">
+ <div><h4>${esc(title)}</h4><p>${esc(tip)}</p></div>
+ <div class="beforeEx"><span>Before</span><p>${esc(before)}</p></div>
+ <div class="afterEx"><span>After · Improved</span><p>${esc(after)}</p></div></section>`).join('');
+}
+$('vrows').innerHTML=`<p style="margin:0"><strong>Tokens loaded each time the skill runs</strong></p>`+[['Verbose skill',2500,'b2'],['Optimised skill',800,'']].map(([l,v,c])=>`<div class="row"><span class="t">${l}</span><div class="track"><div class="fill ${c}" style="width:${v/2500*100}%"></div></div><span class="n">${fmt(v)}</span></div>`).join('');
+$('s5p').addEventListener('input',()=>{pm=$('s5p').checked?'with':'without';[...$('pmode').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===pm));drawProj()});
+
+/* ---------- live tokenizer (illustrative split) ---------- */
+function split(s){
+  const out=[];const re=/ ?[A-Za-zÀ-ÿ]+| ?\d{1,3}|\s+|[^\sA-Za-zÀ-ÿ\d]/g;let m;
+  while((m=re.exec(s))){let w=m[0];const lead=w[0]===' '&&w.length>1;const core=lead?w.slice(1):w;
+    if(/^[A-Za-zÀ-ÿ]+$/.test(core)&&core.length>7){let first=true;for(let i=0;i<core.length;i+=5){out.push((first&&lead?' ':'')+core.slice(i,i+5));first=false}}
+    else out.push(w)}
+  return out;
+}
+function drawTk(){
+  const s=$('tk').value,t=split(s).slice(0,400);
+  $('tkout').innerHTML=t.map(x=>`<span>${esc(x).replace(/ /g,'·')}</span>`).join('');
+  const est=Math.max(s.trim()?1:0,Math.round(s.length/2.5));
+  $('tk1').textContent=fmt(est);$('tk2').textContent=fmt(s.length);$('tk3').textContent=fmt((s.match(/\S+/g)||[]).length);
+  const pct=est/1e6*100;$('tk4').textContent=(pct<0.001&&est?'<0.001':pct.toFixed(pct<1?3:1))+'%';
+}
+$('tk').addEventListener('input',drawTk);
+
+/* Workshop tools */
+const byClick=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.i!==undefined)fn(+b.dataset.i)});
+function buttons(id,labels,selected){
+ $(id).innerHTML=labels.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===selected}">${l}</button>`).join('');
+}
+function press(id,i){[...$(id).children].forEach((el,k)=>el.setAttribute('aria-pressed',k===i))}
+function change(id,v){
+ const el=$(id);if(typeof v==='boolean')el.checked=v;else el.value=v;
+ el.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function rows3(data){
+ return data.map((r,i)=>`<div class="vRow ${i?'':'vCols'}"><span>${r[0]}</span><b>${r[1]}</b><b>${r[2]}</b></div>`).join('');
+}
+function redrawRestart(d){
+ const a=runConversation(d.N,d.S,false,d.R),b=runConversation(d.N,d.S,true,d.R,$('warmSummary').checked);
+ $('restartCaption').textContent=d.R<d.N?'Same '+d.N+' messages, with or without a restart after message '+d.R+'. The chart above shows '+(d.rs?'the restart.':'one continuous thread.'):'The selected restart falls at or after the last message. Add more messages or choose an earlier restart.';
+ $('restartTable').innerHTML=rows3([['Per conversation','One thread','With restart'],['Input tokens',fmt(a.total),fmt(b.total)],['Input without cache',fmtCash(a.costNo,4),fmtCash(b.costNo,4)],['Input with cache',fmtCash(a.cost,4),fmtCash(b.cost,4)],['Change in input tokens','Baseline',pctDiff(a.total,b.total)],['Change in cached cost','Baseline',pctDiff(a.cost,b.cost)]]);
+ $('cacheExplanation').textContent='Opus 5.5 · '+fmt(d.hit)+' cached reads, '+fmt(d.write)+' writes and '+fmt(d.normal)+' uncached input tokens in the selected run. The example reuses matching prefixes of at least 512 tokens. Shorter inputs are billed normally. '+($('warmSummary').checked?'The summary is assumed to have a matching cached prefix.':'The new summary is written to the cache at restart.')+' This comparison excludes generating the summary. Before vs. optimised includes that extra call.';
+}
+function presetLength(){
+ change('s1n',30);change('s1s',1000);change('s1rr',20);change('warmSummary',false);change('s1r',false);$('per').click();
+}
+$('warmSummary').addEventListener('input',draw1);
+$('loadExample').onclick=presetLength;
+/* Four calls with a stable 1,000-token prefix. A previous reply is new input on the next call. */
+const chatStory=[
+ ['List the report’s main trends.',100,'Demand and pricing both changed.',240],
+ ['Which figures support that?',80,'Here are the source pages for each trend.',180],
+ ['Flag any conflicting assumptions.',120,'The two forecasts use different dates.',220],
+ ['Draft three questions for the committee.',90,'',0]
+];
+let readStep=0,readTimer=null;
+buttons('readSteps',chatStory.map((_,i)=>'Turn '+(i+1)),0);
+function stopRead(){
+ clearTimeout(readTimer);readTimer=null;
+ $('readPlay').innerHTML=icon('play')+'Play conversation';
+}
+function drawRead(i,animate=true){
+ readStep=i;press('readSteps',i);
+ const parts=[['Instructions','Use only the supplied report.',200,'inst'],['Document','Private markets brief',800,'doc']];
+ chatStory.slice(0,i+1).forEach(([q,n,a,v],k)=>{
+  parts.push(['You',q,n,k===i?'new':'old']);
+  if(k<i)parts.push(['Assistant',a,v,'reply']);
+ });
+ const n=parts.reduce((s,p)=>s+p[2],0),prior=i?n-chatStory[i][1]-chatStory[i-1][3]:0;
+ const bill=cacheBill(n,prior,P,$('readCache').checked);
+ let seen=0;
+ $('transcript').innerHTML=parts.map(([role,txt,val,kind],k)=>{
+  seen+=val;const cached=seen<=bill.hit;
+  return `<div class="turn ${kind} ${cached?'reused':''} ${animate?'scan':''}" style="--step:${k}"><small>${role}</small><span>${txt}</span><b>${fmt(val)}</b><em>${cached?'Cached':kind==='new'?'New prompt':bill.write?'Write':'Standard'}</em></div>`;
+ }).join('');
+ const groups=[['Cached input',bill.hit,'cached'],['Instructions',bill.hit?0:200,'inst'],['Document',bill.hit?0:800,'doc'],['Earlier messages',n-bill.hit-chatStory[i][1]-(bill.hit?0:1000),'old'],['New prompt',chatStory[i][1],'new']].filter(r=>r[1]);
+ $('readTrack').innerHTML=groups.map(([l,v,k])=>`<i class="${k}" style="width:${v/n*100}%"></i>`).join('');
+ $('readItems').innerHTML=groups.map(([l,v,k])=>`<div><i class="${k}"></i>${l}<b>${fmt(v)}</b></div>`).join('');
+ $('readCost').textContent=fmtCash(bill.cost,6);
+ $('readNote').textContent=$('readCache').checked?(i?'The previous input is reused. The last reply enters the input for the first time, together with your new prompt.':'First call. The whole input is written to cache at the five-minute rate.'):'No cache. Every input token is charged at the standard rate.';
+ tween('readCount',n,x=>fmt(x)+' tokens',animate?900:0);
+}
+const frames={};
+function tween(id,n,format,duration=420){
+ const el=$(id),from=Number(el.dataset.last||0);el.dataset.last=String(n);
+ if(frames[id])cancelAnimationFrame(frames[id]);
+ if(reduced||!duration||from===n){el.textContent=format(n);return}
+ const start=performance.now();
+ function frame(t){const u=Math.max(0,Math.min(1,(t-start)/duration));el.textContent=format(from+(n-from)*(1-(1-u)**3));if(u<1)frames[id]=requestAnimationFrame(frame)}
+ frames[id]=requestAnimationFrame(frame);
+}
+byClick('readSteps',i=>{stopRead();drawRead(i)});
+$('readCache').oninput=()=>drawRead(readStep,false);
+$('readPlay').onclick=()=>{
+ if(readTimer!==null){stopRead();return}
+ $('readPlay').textContent='Stop';
+ function tick(i){drawRead(i);if(i<3)readTimer=setTimeout(()=>tick(i+1),3300);else stopRead()}
+ tick(0);
+};
+drawRead(0,false);
+/* Model picker */
+const tasks=[
+ ['Translate a short email',0,'Short, familiar text is easy to check against the original.','Check names, numbers, dates and tone in the target language.'],
+ ['Prepare an investment committee brief',2,'A brief needs a structured argument and a clear separation between facts and assumptions.','Verify each figure against its source and flag missing information.'],
+ ['Analyse five private equity reports',3,'Comparing several documents requires reconciling definitions, periods and conflicting figures.','Pick one metric and trace it to all five reports. Confirm that the definitions match.'],
+ ['Build an HTML dashboard',2,'The task combines layout, interaction and calculation logic.','Test the controls, edge cases and totals against a small reference dataset.'],
+ ['Challenge an investment thesis',3,'Testing competing explanations calls for deliberate reasoning and a search for counterexamples.','Ask what evidence would overturn the conclusion and verify it independently.']
+];
+const goals=['Quick draft','Balanced','Rigorous review'];
+const whyGoal=['Use the lightest plausible option for a first pass.','Allow time for a useful draft and a source check.','Give the model more room to check for errors. Keep a human review.'];
+let taskId=0,goalId=1,familyId=0;
+buttons('taskSet',tasks.map(t=>t[0]),0);buttons('goalSet',goals,1);buttons('familySet',['Claude','ChatGPT / OpenAI'],0);
+function pickDecision(t,g,f){
+ const base=tasks[t][1],rank=Math.max(0,Math.min(3,base+g-1));
+ const effort=[[0,0,1],[0,1,2],[1,2,3],[2,3,4]][base][g];
+ return {rank,effort,model:MODELS[rank+4*f][0]};
+}
+function drawPicker(){
+ press('taskSet',taskId);press('goalSet',goalId);press('familySet',familyId);
+ const r=pickDecision(taskId,goalId,familyId);
+ $('pickName').textContent=r.model;$('pickEffort').textContent=EFF[r.effort][0]+' effort';
+ $('pickReason').textContent=tasks[taskId][2]+' '+['Start small and escalate if a test fails.','Use this setting as a baseline for a checked draft.','Try a deeper review and check whether it catches additional errors.'][goalId];
+ $('pickCheck').textContent=tasks[taskId][3];$('goalMeaning').textContent=whyGoal[goalId];
+}
+byClick('taskSet',i=>{taskId=i;drawPicker()});byClick('goalSet',i=>{goalId=i;drawPicker()});byClick('familySet',i=>{familyId=i;drawPicker()});
+$('pickReset').onclick=()=>{taskId=familyId=0;goalId=1;drawPicker()};
+$('pickLink').onclick=()=>{
+ const r=pickDecision(taskId,goalId,familyId);
+ show('models',true);filterModels(familyId?'OpenAI':'Claude');$('eff').children[r.effort].click();
+ $('models').querySelectorAll('#mrows .row').forEach(el=>el.classList.toggle('picked',el.querySelector('.t').textContent===r.model));
+};
+drawPicker();
+/* Case study */
+const choices={};
+$('levers').innerHTML=levers.map(([key,title,a,b],i)=>`<button class="vRow" data-i="${i}" aria-pressed="true"><span><i></i>${title}</span><b>${a}</b><b>${b}</b></button>`).join('');
+function drawCase(animate=true){
+ const cache=$('caseCache').checked,qty=+$('briefCount').value;
+ const a=briefMath({},cache),b=briefMath(choices,cache),diff=a.cost-b.cost,delta=a.total-b.total;
+ const duration=animate?400:0;
+ $('briefNum').textContent=fmt(qty);$('briefCount').style.setProperty('--pos',(qty-1)/99*100+'%');
+ $('tokenLabel').textContent=delta<0?'Extra tokens per brief':'Tokens saved per brief';
+ $('reductionLabel').textContent=diff<0?'Cost increase':'Cost reduction';
+ $('monthLabel').textContent=diff<0?'Extra monthly cost':'Estimated monthly savings';
+ tween('diffTokens',Math.abs(delta),fmt,duration);
+ tween('pctCost',Math.abs(diff/a.cost)*100,x=>x.toFixed(1)+'%',duration);
+ tween('monthSaving',Math.abs(diff)*qty,x=>fmtCash(x),duration);
+ $('pctTokens').textContent=(Math.abs(delta)/a.total*100).toFixed(1)+'% '+(delta<0?'more':'saved')+' · input + output';
+ $('unitSaving').textContent=fmtCash(Math.abs(diff))+(diff<0?' extra per brief':' saved per brief');
+ $('monthCaption').textContent=qty+(qty===1?' brief':' briefs')+' per month';
+ $('caseBars').innerHTML=[['Before',a.cost],['Optimised',b.cost]].map(([l,c])=>`<div class="vHead"><span>${l}</span><b>${fmtCash(c)}</b></div><div class="vBar"><i style="width:${100*c/Math.max(a.cost,b.cost)}%"></i></div>`).join('');
+ $('breakdown').innerHTML=rows3([['Per brief','Before','Optimised'],['API calls',a.calls,b.calls],...['input','hit','visible','think','total'].map((k,i)=>[['Input tokens','Of which cached','Visible output incl. summary','Reasoning tokens','Total tokens'][i],fmt(a[k]),fmt(b[k])]),['Input cost',fmtCash(a.incost,4),fmtCash(b.incost,4)],['Output cost',fmtCash(a.outcost,4),fmtCash(b.outcost,4)],['Monthly API cost',fmtCash(a.cost*qty),fmtCash(b.cost*qty)]]);
+ $('caseAdvice').textContent=cache?'The same tokens are processed. Only the price of eligible input changes.':'No caching. Each request pays the full input rate. Try caching to isolate its impact.';
+ if(choices.restart){
+  const extra=b.cost-briefMath({...choices,restart:false},cache).cost;
+  $('caseAdvice').textContent+=' With the other choices unchanged, restarting '+(extra>0?'adds ':'saves ')+fmtCash(Math.abs(extra),4)+' per brief, including the summary.';
+ }
+ levers.forEach(([key,title,before,after],i)=>{
+  const el=$('levers').children[i];el.setAttribute('aria-pressed',choices[key]);el.setAttribute('aria-label',title+' · '+before+' to '+after);
+  el.innerHTML=`<span><i></i>${title}</span><b>${before}</b><b>${choices[key]?after:before}</b>`;
+ });
+ $('allChanges').textContent=levers.every(([k])=>choices[k])?'Match baseline':'Apply all';
+}
+function allChoices(state,animate=true){levers.forEach(([k])=>choices[k]=state);drawCase(animate)}
+byClick('levers',i=>{const k=levers[i][0];choices[k]=!choices[k];drawCase()});
+$('briefCount').oninput=()=>drawCase(false);$('caseCache').oninput=()=>drawCase();
+$('compareReset').onclick=()=>{$('briefCount').value=20;$('caseCache').checked=false;allChoices(true)};
+$('allChanges').onclick=()=>allChoices(!levers.every(([k])=>choices[k]));
+allChoices(true,false);
+/* Presenter-led challenges. No network, participant accounts or vote collection. */
+const quiz=[
+ {label:'Conversation length',question:'Each message adds 1,000 tokens. If the full input is read every time, how many tokens are read across 30 messages?',answers:['30,000','90,000','465,000','900,000'],key:2,result:'465,000 tokens',why:'The final request contains 30,000 tokens. The total is 1,000 × (1 + 2 + … + 30). Caching changes the price of reuse, not that sum.',bars:[['Final request',30000],['All requests',465000]],open:'length'},
+ {label:'Language & files',question:'A ten-page PDF has 2,000 text tokens per page. With 1,568 image tokens per page, how many input tokens does it use?',answers:['15,680','20,000','35,680','50,000'],key:2,result:'35,680 tokens',why:'Ten pages of text use 20,000 tokens. The page images add up to 15,680 in this example. Keep the visuals when they carry evidence.',bars:[['Text only',20000],['PDF example',35680]],open:'language'},
+ {label:'Messages',question:'Five independent requests each add 550 tokens. How much more cumulative context is processed if you send them separately?',answers:['1.5× as much','3× as much','5× as much','10× as much'],key:1,result:'3× as much',why:'Separate turns add up to 550 × 15. One grouped turn uses 550 × 5. This simplified measure includes each completed answer. It is not a bill.',bars:[['Grouped',2750],['Separate',8250]],open:'messages'},
+ {label:'Models & effort',question:'At fixed input and visible output, which change directly adds more billable output tokens in this model?',answers:['A longer cache lifetime','A faster connection','A new chat title','More reasoning tokens'],key:3,result:'More reasoning tokens',why:'A 600-token answer plus 200 reasoning tokens totals 800 output tokens. With 4,000 reasoning tokens, it totals 4,600. These budgets illustrate the mechanism.',bars:[['Low effort',800],['High effort',4600]],open:'models'}
+];
+let quizId=0,vote=-1,shown=false;
+buttons('quizNav',quiz.map((q,i)=>String(i+1)),0);
+function quizLoad(i){
+ quizId=i;vote=-1;shown=false;
+ const q=quiz[i];
+ press('quizNav',i);$('quizPos').textContent='Question '+(i+1)+' of '+quiz.length+' · '+q.label;
+ $('quizQuestion').textContent=q.question;
+ buttons('quizChoices',q.answers.map((a,j)=>'<b>'+String.fromCharCode(65+j)+'</b>'+a),-1);
+ $('quizAnswer').hidden=true;$('reveal').hidden=false;$('quizVote').textContent='Choose A, B, C or D, or reveal directly.';
+ $('quizNext').textContent=i===quiz.length-1?'Finish challenge':'Next question';
+}
+byClick('quizNav',quizLoad);
+byClick('quizChoices',i=>{if(shown)return;vote=i;press('quizChoices',i);$('quizVote').textContent='Room’s choice · '+String.fromCharCode(65+i)});
+$('reveal').onclick=()=>{
+ const q=quiz[quizId];shown=true;$('reveal').hidden=true;
+ [...$('quizChoices').children].forEach((el,k)=>{el.disabled=true;el.classList.toggle('correct',q.key===k)});
+ $('quizVote').textContent=(vote<0?'':vote===q.key?'Correct! ':'Room’s choice '+String.fromCharCode(65+vote)+' · ')+'Answer '+String.fromCharCode(65+q.key);
+ $('quizResult').textContent=q.result;$('quizWhy').textContent=q.why;
+ $('quizArt').innerHTML=q.bars.map(([title,n])=>`<div class="vHead"><span>${title}</span><b>${fmt(n)}</b></div><div class="vBar"><i style="width:${n/Math.max(...q.bars.map(r=>r[1]))*100}%"></i></div>`).join('');
+ $('quizAnswer').hidden=false;
+ $('quizAnswer').scrollIntoView?.({block:'nearest',behavior:reduced?'instant':'smooth'});
+};
+$('quizOpen').onclick=()=>{
+ const dest=quiz[quizId].open;
+ show(dest,true);
+ if(dest==='length')presetLength();
+ if(dest==='language'){change('s2p',10);change('s2d',2000);$('reportTitle').scrollIntoView({block:'start'})}
+ if(dest==='messages')play3();
+ if(dest==='models'){change('s4q',500);filterModels('all');$('eff').children[2].click()}
+};
+$('quizNext').onclick=()=>{if(quizId===quiz.length-1){quizLoad(0);show('golden',true)}else{quizLoad(quizId+1);window.scrollTo(0,0)}};
+$('quizReset').onclick=()=>quizLoad(0);
+quizLoad(0);
+const rulesData=[
+ ["Conversation length","Start fresh when the task changes","Carry over the goal, the decisions and any open questions. Check the summary before leaving the old thread.","length"],
+ ["Independent questions","Group requests that can stand alone","Ask for the translation, action points and subject line together. Pause between steps when a decision changes what comes next.","messages"],
+ ["Documents","Keep the evidence you need","Use clean text for prose. Keep the original pages when charts, tables or footnotes carry meaning. Check every conversion.","language"],
+ ["Routine work","Start with a lighter model","Try a short translation or a classification task on a fast model. Compare a sample with a trusted answer before scaling up.","picker"],
+ ["Complex analysis","Increase effort when it earns its cost","Ask for sources and cross-checks. Try a higher effort level if the model misses a contradiction, then compare the results.","models"],
+ ["Shared context","Set up a project for recurring work","Store approved references and instructions together. Update outdated files and check which sources the answer used.","projects"],
+ ["Repeated methods","Turn a tested method into a skill","Define when it should run. Include the steps, the output format and one good example. Test it on a second case.","skills"]
+];
+$('ruleList').innerHTML=rulesData.map(([topic,title,body,id],i)=>`<button data-i="${i}"><span>${i+1}</span><span><b>${title}</b><span>${body}</span></span><small>${topic}</small></button>`).join('');
+byClick('ruleList',i=>show(rulesData[i][3],true));
+
+/* ---------- boot ---------- */
+function redraw(){draw1();drawU();drawProj()}
+const ro=new ResizeObserver(()=>{$('tabs').setAttribute('aria-orientation',window.innerWidth>1000?'vertical':'horizontal');redraw()});ro.observe(document.body);ro.observe($('c1'));ro.observe($('dotPlot'));ro.observe($('pd'));ro.observe($('u1'));
+drawLangs();drawFiles();drawImg();drawModels();drawSkills();drawPB();drawRule();drawTk();
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
